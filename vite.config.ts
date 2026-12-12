@@ -27,7 +27,7 @@ export default defineConfig({
         lang: "it",
         start_url: "/",
         display: "standalone",
-        background_color: "#F5F2EA",
+        background_color: "#F2F0EB",
         theme_color: "#22328C",
         icons: [
           { src: "icons/icon-notebook-192.png", sizes: "192x192", type: "image/png", purpose: "any" },

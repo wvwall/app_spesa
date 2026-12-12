@@ -4,38 +4,38 @@
    inside them. Themes on <html> ([data-theme]) override this block. */
 :root,
 .sempre-chiaro {
-  /* Foundations — notebook palette: "biro + evidenziatore".
-     Paper is a neutral off-white; the grid takes the ink's blue-grey, like a real quaderno.
-     One blue for every action (planning and aisle alike); the highlighter yellow marks what
-     is selected or current (today, active tab, chosen chip) — never an action. */
-  --carta: #f5f2ea;
+  /* Foundations — Quaderno, the dialect of the Cartoleria family that La spesa di casa speaks
+     (design system «Quaderno» v2, December 2026). Paper, card, ink and muted ink are the
+     family's neutrals, shared with Retino. One blue for every action, planning and aisle alike;
+     light biro for what you chose; the highlighter yellow marks only what is still to do (and
+     the stroke under page titles), never a selection or "today". */
+  --carta: #f2f0eb;
   --quadretto: #dfe4ee;
-  --inchiostro: #22252b;
-  --inchiostro-70: #5b5f66;
-  /* Ultramarine ink, slightly muted: 6.5:1 on carta, 7.3:1 with white text. */
+  --inchiostro: #1b1a33;
+  --inchiostro-70: #5b5873;
+  /* Ultramarine ink: 9.7:1 on carta, 11:1 with white text. */
   --biro: #22328c;
+  /* What you chose (chip, filter, active tab): biro text on it 9.3:1. */
   --biro-chiaro: #e9ebf8;
-  /* Filled controls (primary buttons, badges). Same as biro on paper; deeper in dark mode. */
+  /* Filled controls (primary buttons, badges, "Oggi"). Same as biro on paper; deeper in dark mode. */
   --biro-pieno: var(--biro);
   --on-biro: #ffffff;
-  /* Highlighter: blue text on it 6.3:1, ink 13:1. */
+  /* Highlighter, only for what is still to do: blue text on it 9.6:1. */
   --evidenziatore: #fff0a3;
-  --evidenziatore-bordo: #e0c84f;
   --on-evidenziatore: var(--biro);
-  /* Highlighter stroke under titles; softer in dark so biro text stays legible. */
+  /* Highlighter stroke under page titles; softer in dark so biro text stays legible. */
   --evidenziatore-tratto: var(--evidenziatore);
-  /* Faint highlighter wash for selected/favorite cards. */
-  --evidenziatore-velo: #fffbe0;
   --basilico: #39724a;
   --pomodoro: #be3f27;
-  --pomodoro-chiaro: #f7e5e0;
-  --lavagna: #14171f;
+  /* Allergen badge ground: pomodoro on it 4.75:1. */
+  --pomodoro-chiaro: #fbefeb;
+  --lavagna: #11101c;
 
   /* Semantic colors. */
   --surface-page: var(--carta);
   /* Warm white, like a note slip on the page rather than a pure-white web card. */
   --surface-card: #fffdf8;
-  --surface-selected: var(--evidenziatore);
+  --surface-selected: var(--biro-chiaro);
   --text-body: var(--inchiostro);
   --text-secondary: var(--inchiostro-70);
   --text-interactive: var(--biro);
@@ -45,7 +45,21 @@
   --accent-missing: var(--pomodoro);
   --focus-ring: 2px solid var(--biro);
   --shadow-float: 0 -8px 30px rgba(0, 0, 0, 0.18);
-  --scrim: rgba(35, 38, 30, 0.35);
+  --scrim: rgba(27, 26, 51, 0.35);
+
+  /* Cartoleria role names, for new code: the same meaning in every app of the family. */
+  --paper: var(--surface-page);
+  --card: var(--surface-card);
+  --ink: var(--text-body);
+  --ink-muted: var(--text-secondary);
+  --action: var(--biro-pieno);
+  --on-action: var(--on-biro);
+  --highlight: var(--evidenziatore);
+  --on-highlight: var(--on-evidenziatore);
+  --selected: var(--surface-selected);
+  --line: var(--border-quiet);
+  --danger: var(--pomodoro);
+  --positive: var(--basilico);
 
   /* 20px graph-paper grid, rendered with a CSS pattern (never an image). */
   --grid-line: var(--quadretto);
@@ -57,14 +71,15 @@
 }
 
 :root {
-  --bg-quadretti-size: 20px 20px;
+  --quadretto-pitch: 20px;
+  --bg-quadretti-size: var(--quadretto-pitch) var(--quadretto-pitch);
 
-  /* Typography. */
+  /* Typography. Text is the family's: the system font (SF Pro on Apple devices). */
   --font-display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
-  --font-text: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif;
   --font-hand: "Caveat", "Bradley Hand", "Segoe Print", cursive;
   --text-label: 13px;
-  --text-base: 16px;
+  --text-base: 17px;
   --text-corsia: 19px;
   --text-title: 22px;
   --text-display-s: 28px;
@@ -73,17 +88,20 @@
   --tracking-display: -0.02em;
   --tracking-label: 0.12em;
 
-  /* Spacing and shape. */
-  --sp-1: 4px;
-  --sp-2: 8px;
-  --sp-3: 12px;
-  --sp-4: 16px;
-  --sp-5: 20px;
-  --sp-6: 24px;
-  --sp-q: 20px;
+  /* Spacing (the family's 4pt scale) and shape. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-check: 5px;
   --radius-chip: 8px;
+  --radius-riga: 12px;
   --radius-card: 14px;
   --radius-sheet: 20px 20px 0 0;
+  --radius-pill: 999px;
   --shadow-fab: 0 6px 20px rgba(0, 0, 0, 0.16);
   --touch-min: 44px;
   --riga-corsia: 56px;
@@ -96,44 +114,44 @@
   --dur-sheet: 300ms;
 }
 
-/* Dark mode — "quaderno di notte": a blue-black notebook in the same ink family as the biro,
-   grid lines drawn in the biro's own blue, and a real fluorescent highlighter that glows on the
-   dark page (with dark text on it, as on paper). Red and green are lifted so errors, allergens
-   and "done" stay readable. Planning only: the shopping aisle is `.sempre-chiaro`. */
+/* Dark mode — "quaderno di notte": the family's night (a blue-violet notebook in the same ink
+   family as the biro), grid lines drawn in the biro's own blue, and a real fluorescent
+   highlighter that glows on the dark page (with dark ink on it, as on paper). Red and green are
+   lifted so errors, allergens and "done" stay readable. Planning only: the shopping aisle is
+   `.sempre-chiaro`. */
 [data-theme="dark"] {
   --surface-page: var(--lavagna);
-  --surface-card: #1c2130;
-  --text-body: #e8eaf0;
-  --text-secondary: #a3a9b8;
-  /* Light blue for text and outlines (8.6:1 on the page); filled buttons use a deeper ink
-     blue with white text (6.3:1) so they don't glare at night. */
+  --surface-card: #1b1a33;
+  --text-body: #f2f0eb;
+  --text-secondary: #a6a3d1;
+  /* Light blue for text and outlines (9:1 on the page); filled buttons use a deeper ink
+     blue with white text (8.2:1) so they don't glare at night. */
   --biro: #9db1f7;
   --biro-chiaro: rgba(157, 177, 247, 0.14);
   --biro-pieno: #2f45ad;
   --on-biro: #ffffff;
-  /* Fluorescent highlighter with dark ink: 12:1. */
+  /* Fluorescent highlighter with dark ink: 12.3:1. */
   --evidenziatore: #f2dc6b;
-  --evidenziatore-bordo: #f2dc6b;
-  --on-evidenziatore: #1b1d14;
+  --on-evidenziatore: #1b1a33;
   --evidenziatore-tratto: rgba(242, 220, 107, 0.3);
-  --evidenziatore-velo: rgba(242, 220, 107, 0.1);
   --pomodoro: #f08a74;
   --pomodoro-chiaro: rgba(240, 138, 116, 0.14);
   --basilico: #7cc493;
   --text-interactive: var(--biro);
-  --border-quiet: #2b3142;
+  --border-quiet: #3a3766;
   --border-interactive: var(--biro);
   --grid-line: rgba(157, 177, 247, 0.07);
-  --surface-selected: var(--evidenziatore);
+  --surface-selected: var(--biro-chiaro);
   --shadow-float: 0 -8px 30px rgba(0, 0, 0, 0.5);
-  --scrim: rgba(5, 7, 12, 0.6);
+  --scrim: rgba(5, 5, 12, 0.6);
   color-scheme: dark;
 }
 
 /* Stitch theme — the notebook decorated with Stitch stickers. Colors are sampled from the
    artwork in /public/stitch: sky-blue paper with a grid in his belly blue, his body blue for
-   actions, navy outline for ink, and the pink of his ears as a pink highlighter for whatever
-   is selected. Cards stay white so the stickers and the blue read cleanly. */
+   actions, navy outline for ink, and the pink of his ears as the highlighter (what is still to
+   do, and the stroke under titles). Cards stay white so the stickers and the blue read cleanly.
+   This theme stays outside the Cartoleria family: it does not use the family neutrals. */
 [data-theme="stitch"] {
   --surface-page: #eef5f9;
   --surface-card: #ffffff;
@@ -145,13 +163,11 @@
   --on-biro: #ffffff;
   /* Ear-pink highlighter with plum text: 6.9:1. */
   --evidenziatore: #ffd3e6;
-  --evidenziatore-bordo: #e79ac0;
   --on-evidenziatore: #7a2a55;
   --evidenziatore-tratto: var(--evidenziatore);
-  --evidenziatore-velo: #fff3f8;
   --text-interactive: var(--biro);
   --border-quiet: #d6e3ee;
   --border-interactive: var(--biro);
   --grid-line: rgba(50, 119, 185, 0.1);
-  --surface-selected: var(--evidenziatore);
+  --surface-selected: var(--biro-chiaro);
 }

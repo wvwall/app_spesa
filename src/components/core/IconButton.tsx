@@ -1,37 +1,35 @@
 import type { ButtonHTMLAttributes, CSSProperties } from "react";
 
-type IconButtonTone = "neutral" | "accent" | "danger";
+type IconButtonTone = "default" | "positive" | "danger";
 
 interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** Required: icon-only buttons need an accessible name. */
   "aria-label": string;
-  /** "accent" for the main row action (edit), "neutral" for secondary ones, "danger" for destructive
-   * ones (delete): pomodoro icon on the same soft background. */
+  /** "danger" for actions that take something away (delete): pomodoro icon. "positive" for a
+   * state that is done or included: basilico icon. */
   tone?: IconButtonTone;
-  size?: number;
   style?: CSSProperties;
 }
 
-/** Small square icon action with a soft background, used beside list rows and cards so the
- * icon reads as a button instead of floating on the grid paper. */
-export function IconButton({ tone = "neutral", size = 36, style, children, ...rest }: IconButtonProps) {
+/** Quaderno icon button: a 44px square of card with a 1px line border and radius-riga, biro icon
+ * (pomodoro for danger). Page actions in the header, row actions, steppers, close buttons. */
+export function IconButton({ tone = "default", style, children, ...rest }: IconButtonProps) {
   return (
     <button
       type="button"
       style={{
         flex: "none",
-        width: size,
-        height: size,
-        borderRadius: "var(--radius-chip, 8px)",
+        width: 44,
+        height: 44,
+        boxSizing: "border-box",
+        borderRadius: "var(--radius-riga, 12px)",
+        border: "1px solid var(--border-quiet)",
+        background: "var(--surface-card)",
         display: "grid",
         placeItems: "center",
-        color: tone === "accent" ? "var(--biro)" : tone === "danger" ? "var(--pomodoro)" : "var(--text-secondary)",
-        // Neutral/danger: card surface at 75% opacity, so the button is less prominent than the
-        // opaque cards/inputs around it (and works the same in light, dark and any other theme).
-        background:
-          tone === "accent"
-            ? "var(--biro-chiaro)"
-            : "color-mix(in srgb, var(--surface-card) 75%, transparent)",
+        color: tone === "danger" ? "var(--pomodoro)" : tone === "positive" ? "var(--basilico)" : "var(--biro)",
+        cursor: rest.disabled ? "default" : "pointer",
+        opacity: rest.disabled ? 0.45 : 1,
         ...style,
       }}
       {...rest}

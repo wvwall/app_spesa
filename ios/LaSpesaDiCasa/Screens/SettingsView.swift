@@ -34,7 +34,7 @@ struct SettingsView: View {
                             HStack {
                                 Text("Porzioni").settingsRowTitle(palette)
                                 Spacer()
-                                Text("\(p.porzioniDefault) persone").font(AppFont.text(15, .bold)).foregroundStyle(palette.biro)
+                                Text("\(p.porzioniDefault) persone").appText(15, .bold).foregroundStyle(palette.biro)
                                     .monospacedDigit().contentTransition(.numericText()).lineLimit(1).fixedSize()
                                 Stepper("Porzioni", value: Binding(
                                     get: { p.porzioniDefault },
@@ -62,7 +62,7 @@ struct SettingsView: View {
                                     Text("Nessuno")
                                 } else {
                                     Text(p.vincoliAlimentari.joined(separator: ", "))
-                                        .font(AppFont.text(13, .semibold)).foregroundStyle(palette.pomodoro)
+                                        .appText(13, .semibold).foregroundStyle(palette.pomodoro)
                                         .lineLimit(1)
                                 }
                             }
@@ -82,7 +82,7 @@ struct SettingsView: View {
                         }
 
                         Text("Quaderno della spesa · v\(version) · dati salvati solo su questo telefono")
-                            .font(AppFont.text(12)).foregroundStyle(palette.textSecondary)
+                            .appText(12).foregroundStyle(palette.textSecondary)
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
                             .padding(.top, 20)
@@ -162,7 +162,7 @@ private struct SettingsLink<Value: View>: View {
                 Text(title).settingsRowTitle(palette)
                 Spacer(minLength: 8)
                 value
-                    .font(AppFont.text(15))
+                    .appText(15)
                     .foregroundStyle(palette.textSecondary)
                 Image(systemName: "chevron.right")
                     .font(.system(size: 13, weight: .semibold))
@@ -202,7 +202,7 @@ private struct SettingsChoice: View {
 
 private extension View {
     func settingsRowTitle(_ palette: Palette) -> some View {
-        self.font(AppFont.text(16, .medium)).foregroundStyle(palette.textBody)
+        self.appText(16, .medium).foregroundStyle(palette.textBody)
     }
 
     func settingsRowPadding() -> some View {
@@ -240,7 +240,7 @@ private struct Hint: View {
     let text: String
     init(_ text: String) { self.text = text }
     var body: some View {
-        Text(text).font(AppFont.text(12.5)).foregroundStyle(palette.textSecondary)
+        Text(text).appText(12.5).foregroundStyle(palette.textSecondary)
             .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4)
     }
 }
@@ -343,7 +343,7 @@ private struct AllergiePage: View {
                 if let a = conferma {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Rimuovere “\(a)”? È un vincolo di sicurezza: per la famiglia l’allergia è critica. Confermi di volerlo disattivare?")
-                            .font(AppFont.text(13)).foregroundStyle(palette.textBody)
+                            .appText(13).foregroundStyle(palette.textBody)
                         HStack(spacing: 8) {
                             Button("Rimuovi") { remove(a, p) }.buttonStyle(.paperWarn)
                             Button("Annulla") { conferma = nil }.buttonStyle(.paperGhost)
@@ -366,7 +366,7 @@ private struct AllergiePage: View {
                 HStack(spacing: 8) {
                     PaperField(placeholder: "Altra allergia…", text: $nuovo, fontSize: 14, radius: 12) { add(nuovo, p) }
                     Button("Aggiungi") { add(nuovo, p) }
-                        .buttonStyle(.paper(.primary, fullWidth: false, fontSize: 14, vertical: 10, horizontal: 14))
+                        .buttonStyle(.paperCompact(.primary))
                         .disabled(nuovo.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
                 .padding(.top, 12)
@@ -430,7 +430,7 @@ private struct IngredientiPage: View {
         DetailPage(title: "Ingredienti") {
             Hint("Il catalogo da cui scegli gli ingredienti dei piatti. Il reparto decide dove finiscono in lista.")
             SearchField(placeholder: "Cerca un ingrediente…", text: $query).padding(.top, 4)
-            Button { nuovo = true } label: { Label("Nuovo ingrediente", systemImage: "plus") }
+            Button("Nuovo ingrediente") { nuovo = true }
                 .buttonStyle(.paperGhost)
                 .padding(.top, 4)
             ForEach(Departments.group(visibili, ordine: ordine, reparto: \.reparto), id: \.reparto) { gruppo in
@@ -442,7 +442,7 @@ private struct IngredientiPage: View {
                             HStack {
                                 Text(ing.nome).settingsRowTitle(palette)
                                 Spacer()
-                                Text(ing.unitaDefault).font(AppFont.text(14)).foregroundStyle(palette.textSecondary)
+                                Text(ing.unitaDefault).appText(14).foregroundStyle(palette.textSecondary)
                                 Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold))
                                     .foregroundStyle(palette.textSecondary.opacity(0.6))
                             }
@@ -554,18 +554,18 @@ private struct GeminiPage: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Chiave API").settingsRowTitle(palette)
                         Text(configurata ? "Configurata su questo dispositivo" : "Non configurata")
-                            .font(AppFont.text(12.5)).foregroundStyle(palette.textSecondary)
+                            .appText(12.5).foregroundStyle(palette.textSecondary)
                     }
                     Spacer()
                     Button(configurata ? "Sostituisci" : "Configura") { dialog = true }
-                        .buttonStyle(.paper(.primary, fullWidth: false, fontSize: 13.5, vertical: 10, horizontal: 14))
+                        .buttonStyle(.paperCompact(.primary))
                 }
                 .padding(.horizontal, 14).padding(.vertical, 12)
             }
             .padding(.top, 4)
             if configurata && !conferma {
                 Button("Rimuovi chiave") { conferma = true }
-                    .buttonStyle(.paper(.warn, fontSize: 14))
+                    .buttonStyle(.paperWarn)
                     .padding(.top, 8)
             }
             if conferma {
@@ -659,7 +659,7 @@ private struct DepartmentOrder: View {
                 let attivo = trascinato == reparto
                 HStack(spacing: 10) {
                     Image(systemName: "line.3.horizontal").foregroundStyle(palette.textSecondary)
-                    Text(reparto).font(AppFont.text(14.5, .semibold)).foregroundStyle(palette.textBody)
+                    Text(reparto).appText(14.5, .semibold).foregroundStyle(palette.textBody)
                     Spacer()
                 }
                 .padding(.horizontal, 12)

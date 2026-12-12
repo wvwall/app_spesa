@@ -69,39 +69,54 @@ export function BottomSheet({ open = false, title, intro, footer, onClose, child
 }
 
 interface AltOptionProps {
-  label: string;
-  hint?: string;
+  label: ReactNode;
+  hint?: ReactNode;
+  /** Leading icon (Lucide, 16px). */
+  icon?: ReactNode;
+  /** "accent": a creating choice in biro (generate, use as typed); "danger": one that takes
+   * something away (remove), in pomodoro. */
+  tone?: "default" | "accent" | "danger";
+  disabled?: boolean;
   onClick?: () => void;
+  style?: CSSProperties;
 }
 
-export function AltOption({ label, hint, onClick }: AltOptionProps) {
+/** A choice in a sheet or a picker: a card row with a line border and radius-riga (Quaderno
+ * `BottomSheet`). Use it instead of bare text buttons for lists of options. */
+export function AltOption({ label, hint, icon, tone = "default", disabled, onClick, style }: AltOptionProps) {
   return (
     <button
       type="button"
       onClick={onClick}
+      disabled={disabled}
       style={{
         display: "flex",
         alignItems: "center",
         gap: 10,
         width: "100%",
+        minHeight: 48,
         boxSizing: "border-box",
         textAlign: "left",
         font: "inherit",
         fontFamily: "var(--font-text)",
-        cursor: "pointer",
+        cursor: disabled ? "default" : "pointer",
+        opacity: disabled ? 0.45 : 1,
         background: "var(--surface-card)",
         border: "1px solid var(--border-quiet)",
-        borderRadius: 12,
-        padding: "13px 14px",
+        borderRadius: "var(--radius-riga, 12px)",
+        padding: "12px 14px",
         marginBottom: 8,
-        fontSize: 16,
+        fontSize: 17,
+        lineHeight: "22px",
         fontWeight: 600,
-        color: "var(--text-body)",
+        color: tone === "danger" ? "var(--pomodoro)" : tone === "accent" ? "var(--biro)" : "var(--text-body)",
+        ...style,
       }}
     >
-      {label}
+      {icon && <span style={{ display: "inline-flex", flex: "none" }}>{icon}</span>}
+      <span style={{ minWidth: 0 }}>{label}</span>
       {hint && (
-        <small style={{ marginLeft: "auto", color: "var(--text-secondary)", fontWeight: 500, fontSize: 12.5 }}>{hint}</small>
+        <small style={{ marginLeft: "auto", color: "var(--text-secondary)", fontWeight: 500, fontSize: 13, flex: "none" }}>{hint}</small>
       )}
     </button>
   );

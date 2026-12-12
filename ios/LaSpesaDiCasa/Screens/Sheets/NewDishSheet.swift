@@ -88,7 +88,7 @@ struct NewDishSheet: View {
         VStack(spacing: 10) {
             if scelti.isEmpty {
                 Text("Nessun ingrediente scelto: l’AI sceglie liberamente.")
-                    .font(AppFont.text(12.5)).foregroundStyle(palette.textSecondary)
+                    .appText(12.5).foregroundStyle(palette.textSecondary)
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
@@ -100,14 +100,8 @@ struct NewDishSheet: View {
                 }
             }
             HStack(spacing: 8) {
-                Button { Task { await generate() } } label: {
-                    if caricamentoAI {
-                        HStack(spacing: 6) { ProgressView().controlSize(.small).tint(.white); Text("Ci penso…") }
-                    } else {
-                        Label("Genera", systemImage: "sparkles")
-                    }
-                }
-                .buttonStyle(.paper)
+                Button(caricamentoAI ? "Ci penso…" : "Genera") { Task { await generate() } }
+                    .buttonStyle(.paper)
                 .disabled(caricamentoAI)
                 Button("Componi") { componendo = true }
                     .buttonStyle(.paperGhost)
@@ -127,8 +121,8 @@ struct NewDishSheet: View {
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: espanso ? "chevron.down" : "chevron.right").font(.system(size: 12, weight: .bold))
-                    Text(nome).textCase(.uppercase).tracking(12 * 0.12).font(AppFont.text(12, .bold))
-                    Text("(\(items.count)\(n > 0 ? " · \(n) scelti" : ""))").font(AppFont.text(12, .medium))
+                    Text(nome).textCase(.uppercase).tracking(12 * 0.12).appText(12, .bold)
+                    Text("(\(items.count)\(n > 0 ? " · \(n) scelti" : ""))").appText(12, .medium)
                 }
                 .foregroundStyle(palette.textSecondary)
                 .frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
@@ -183,16 +177,14 @@ struct AddIngredientInline: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("“\(query)” non è nel catalogo. Scegli il reparto per aggiungerlo:")
-                .font(AppFont.text(13.5)).foregroundStyle(palette.textSecondary)
+                .appText(13.5).foregroundStyle(palette.textSecondary)
             FlowLayout {
                 ForEach(reparti, id: \.self) { r in
                     Chip(r, state: (scelto ?? reparti.first) == r ? .selected : .default) { scelto = r }
                 }
             }
-            Button { onConferma(scelto ?? reparti.first ?? Store.repartoRipiego) } label: {
-                Label("Aggiungi “\(query)”", systemImage: "plus")
-            }
-            .buttonStyle(.paper)
+            Button("Aggiungi “\(query)”") { onConferma(scelto ?? reparti.first ?? Store.repartoRipiego) }
+                .buttonStyle(.paper)
         }
         .padding(12)
         .background(palette.surfaceCard, in: RoundedRectangle(cornerRadius: 16, style: .continuous))

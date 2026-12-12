@@ -5,7 +5,7 @@ import { db, getOrCreateProfile } from "../lib/database";
 import { toggleItem, replaceItem, setItemMissing } from "../lib/shoppingList";
 import { splitUnitFromNote } from "../lib/textImport";
 import { groupByDepartment } from "../lib/departments";
-import { ShoppingListRow, ShoppingProgress, Badge, BottomSheet, AltOption, Button } from "../components";
+import { ShoppingListRow, ShoppingProgress, Badge, BottomSheet, AltOption, Button, IconButton } from "../components";
 import type { ShoppingListItem } from "../lib/models";
 
 function subscribeConnection(onChange: () => void) {
@@ -50,9 +50,9 @@ export function ActiveShopping({ listId, onClose }: Props) {
       <div className="px-5 pt-4 pb-2 flex-none">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <button onClick={onClose} aria-label="Chiudi" style={{ display: "flex" }}>
+            <IconButton aria-label="Chiudi la spesa" onClick={onClose}>
               <X size={18} strokeWidth={2} />
-            </button>
+            </IconButton>
             <span style={{ fontWeight: 700, fontSize: 15 }}>Esselunga</span>
           </div>
         </div>
@@ -86,33 +86,18 @@ export function ActiveShopping({ listId, onClose }: Props) {
                   />
                 </div>
                 {v.fotoDataUrl && (
-                  <button
-                    type="button"
-                    aria-label={`Apri foto di ${v.nome}`}
-                    onClick={() => setFotoAperta(v)}
-                    style={{ minWidth: 44, minHeight: 44, display: "grid", placeItems: "center", color: "var(--biro)" }}
-                  >
-                    <Image size={20} />
-                  </button>
+                  <IconButton aria-label={`Apri foto di ${v.nome}`} onClick={() => setFotoAperta(v)}>
+                    <Image size={18} />
+                  </IconButton>
                 )}
                 {!v.checked && (
-                  <button
-                    type="button"
+                  // Biro until the item is actually marked missing: red is reserved for that.
+                  <IconButton
+                    tone={v.mancante ? "danger" : "default"}
                     aria-label={v.mancante ? `${v.nome}: segnato come mancante` : `Manca ${v.nome}?`}
-                    onClick={() => setMissingItem(v)}
-                    style={{
-                      // Neutral until the item is actually marked missing: red is reserved for that.
-                      color: v.mancante ? "var(--pomodoro)" : "var(--inchiostro-70)",
-                      flex: "none",
-                      minWidth: 44,
-                      minHeight: 44,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <TriangleAlert size={19} strokeWidth={v.mancante ? 2.5 : 2} />
-                  </button>
+                    onClick={() => setMissingItem(v)}>
+                    <TriangleAlert size={18} strokeWidth={v.mancante ? 2.5 : 2} />
+                  </IconButton>
                 )}
               </div>
               );
@@ -165,13 +150,9 @@ export function ActiveShopping({ listId, onClose }: Props) {
               {missingItem.mancante ? "L'ho trovato, non manca più" : "Segna come mancante"}
             </Button>
           )}
-          <button
-            type="button"
-            onClick={() => setMissingItem(null)}
-            style={{ color: "var(--inchiostro-70)", fontSize: 14, fontWeight: 600, minHeight: 44 }}
-          >
+          <Button variant="ghost" onClick={() => setMissingItem(null)}>
             Chiudi
-          </button>
+          </Button>
         </div>
       </BottomSheet>
       {openPhoto?.fotoDataUrl && (
@@ -183,15 +164,9 @@ export function ActiveShopping({ listId, onClose }: Props) {
           style={{ background: "rgba(0,0,0,.82)" }}
           onClick={() => setFotoAperta(null)}
         >
-          <button
-            type="button"
-            aria-label="Chiudi foto"
-            className="absolute right-4 top-4 text-white"
-            style={{ minWidth: 44, minHeight: 44, display: "grid", placeItems: "center" }}
-            onClick={() => setFotoAperta(null)}
-          >
-            <X size={24} />
-          </button>
+          <IconButton aria-label="Chiudi foto" style={{ position: "absolute", right: 16, top: 16 }} onClick={() => setFotoAperta(null)}>
+            <X size={20} />
+          </IconButton>
           <img
             src={openPhoto.fotoDataUrl}
             alt={openPhoto.nome}

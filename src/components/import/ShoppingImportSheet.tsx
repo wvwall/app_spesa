@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, Check, RotateCcw } from "lucide-react";
 import { BottomSheet } from "../navigation/BottomSheet";
 import { Button } from "../core/Button";
+import { IconButton } from "../core/IconButton";
 import { ImportInput } from "./ImportInput";
 import {
   parseShoppingText,
@@ -129,14 +130,9 @@ export function ShoppingImportSheet({ open, catalogo, reparti, onClose, onConfir
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-2">
             <div style={{ fontWeight: 700 }}>{incluse} articoli da importare</div>
-            <button
-              type="button"
-              className="text-xs"
-              style={{ color: "var(--biro)", fontWeight: 600, minHeight: 36 }}
-              onClick={invertiTutti}
-            >
+            <Button variant="ghost" size="compact" onClick={invertiTutti}>
               {tuttoIncluso ? "Deseleziona tutti" : "Seleziona tutti"}
-            </button>
+            </Button>
           </div>
 
           {ignorate > 0 && (
@@ -235,19 +231,13 @@ export function ShoppingImportSheet({ open, catalogo, reparti, onClose, onConfir
                   )}
                 </div>
 
-                <button
-                  type="button"
-                  aria-label={riga.includi ? "Escludi questo articolo" : "Includi questo articolo"}
-                  onClick={() => aggiorna(riga.chiave, { includi: !riga.includi })}
-                  className="flex items-center justify-center flex-none"
-                  style={{
-                    color: riga.includi ? "var(--basilico)" : "var(--pomodoro)",
-                    width: 32,
-                    minHeight: 44,
-                  }}
-                >
-                  {riga.includi ? <Check size={17} strokeWidth={2.25} /> : <RotateCcw size={17} strokeWidth={2.25} />}
-                </button>
+                <IconButton
+                    tone={riga.includi ? "positive" : "danger"}
+                    aria-pressed={riga.includi}
+                    aria-label={riga.includi ? "Escludi questo articolo" : "Includi questo articolo"}
+                    onClick={() => aggiorna(riga.chiave, { includi: !riga.includi })}>
+                    {riga.includi ? <Check size={17} strokeWidth={2.25} /> : <RotateCcw size={17} strokeWidth={2.25} />}
+                  </IconButton>
               </div>
             ))}
           </div>

@@ -53,7 +53,7 @@ export function DishCard({ when = "Pranzo", dish, empty = false, ai = false, onC
           alignItems: "center",
           gap: 5,
           fontWeight: empty && !dish ? 500 : 600,
-          fontSize: 15.5,
+          fontSize: 15,
           color: empty && !dish ? "var(--text-secondary)" : empty ? "var(--biro)" : "var(--text-body)",
         }}
       >

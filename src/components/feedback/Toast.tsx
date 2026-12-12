@@ -13,9 +13,9 @@ export function Toast({ children, style }: ToastProps) {
         // Inverted note: dark on a light page, light on the dark one.
         background: "var(--text-body)",
         color: "var(--surface-page)",
-        borderRadius: 12,
+        borderRadius: "var(--radius-riga,12px)",
         padding: "12px 16px",
-        fontSize: 14,
+        fontSize: 15,
         maxWidth: 320,
         fontFamily: "var(--font-text)",
         ...style,

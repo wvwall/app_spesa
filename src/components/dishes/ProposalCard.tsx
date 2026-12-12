@@ -69,9 +69,9 @@ export function ProposalCard({
         {title}
       </h2>
       {meta && <div style={{ color: "var(--text-secondary)", fontSize: 13, marginBottom: 10 }}>{meta}</div>}
-      {have && <div style={{ color: "var(--basilico)", fontSize: 13.5 }}>Hai già: {have}</div>}
+      {have && <div style={{ color: "var(--basilico)", fontSize: 13 }}>Hai già: {have}</div>}
       {buy && (
-        <div style={{ color: "var(--biro)", fontSize: 13.5, marginBottom: extra ? 4 : 12 }}>Da comprare: {buy}</div>
+        <div style={{ color: "var(--biro)", fontSize: 13, marginBottom: extra ? 4 : 12 }}>Da comprare: {buy}</div>
       )}
       {extra && <div style={{ color: "var(--text-secondary)", fontSize: 13, marginBottom: 12 }}>L'AI aggiunge: {extra}</div>}
       {allergieVerificate.length > 0 && (
@@ -105,10 +105,10 @@ export function ProposalCard({
         </div>
       )}
       <div style={{ display: "flex", gap: 8 }}>
-        <Button onClick={onAccept} style={{ flex: 1, borderRadius: 10, padding: 11, fontSize: 14 }}>
+        <Button size="compact" fullWidth onClick={onAccept} style={{ flex: 1 }}>
           Va bene
         </Button>
-        <Button variant="ghost" onClick={onRegenerate} style={{ flex: 1, borderRadius: 10, padding: 9.5, fontSize: 14 }}>
+        <Button variant="ghost" size="compact" fullWidth onClick={onRegenerate} style={{ flex: 1 }}>
           Rigenera
         </Button>
       </div>

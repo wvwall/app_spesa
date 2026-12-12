@@ -59,10 +59,10 @@ export function TabBar({
             style={{
               flex: 1,
               border: 0,
-              background: on ? "var(--evidenziatore)" : "none",
+              background: on ? "var(--surface-selected)" : "none",
               font: "inherit",
               fontSize: 11.5,
-              color: on ? "var(--on-evidenziatore)" : "var(--text-secondary)",
+              color: on ? "var(--biro)" : "var(--text-secondary)",
               fontWeight: on ? 700 : 400,
               padding: "7px 2px",
               borderRadius: 999,

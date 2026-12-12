@@ -18,7 +18,7 @@ struct DishCard: View {
                     Image(systemName: pasto == .cena ? "moon" : "sun.max").imageScale(.small)
                     Text(pasto.etichetta)
                 }
-                .font(AppFont.text(12, relativeTo: .caption))
+                .appText(12, relativeTo: .caption)
                 .foregroundStyle(palette.textSecondary)
                 .frame(width: 58, alignment: .leading)
 
@@ -27,7 +27,7 @@ struct DishCard: View {
                         Image(systemName: "plus").font(.system(size: 14, weight: .semibold)).foregroundStyle(palette.biro)
                     }
                     Text(dish ?? "aggiungi piatto")
-                        .font(AppFont.text(15.5, empty ? .medium : .semibold))
+                        .appText(15.5, empty ? .medium : .semibold)
                         .foregroundStyle(empty ? palette.textSecondary : palette.textBody)
                         .multilineTextAlignment(.leading)
                 }
@@ -64,7 +64,7 @@ struct ProposalCard: View {
             VStack(alignment: .leading, spacing: 0) {
                 Label(eyebrow, systemImage: "sparkles")
                     .labelStyle(TightLabelStyle(spacing: 5))
-                    .font(AppFont.text(11, relativeTo: .caption2))
+                    .appText(11, relativeTo: .caption2)
                     .textCase(.uppercase)
                     .tracking(1.3)
                     .foregroundStyle(palette.biro)
@@ -75,18 +75,18 @@ struct ProposalCard: View {
                     .foregroundStyle(palette.textBody)
                     .padding(.bottom, 2)
                 if let meta {
-                    Text(meta).font(AppFont.text(13)).foregroundStyle(palette.textSecondary).padding(.bottom, 10)
+                    Text(meta).appText(13).foregroundStyle(palette.textSecondary).padding(.bottom, 10)
                 }
                 if let have {
-                    Text("Hai già: \(have)").font(AppFont.text(13.5)).foregroundStyle(palette.basilico)
+                    Text("Hai già: \(have)").appText(13.5).foregroundStyle(palette.basilico)
                 }
                 if let buy {
-                    Text("Da comprare: \(buy)").font(AppFont.text(13.5)).foregroundStyle(palette.biro).padding(.bottom, 12)
+                    Text("Da comprare: \(buy)").appText(13.5).foregroundStyle(palette.biro).padding(.bottom, 12)
                 }
                 if !allergieVerificate.isEmpty {
                     Label("verificato: senza \(allergieVerificate.joined(separator: ", "))", systemImage: "checkmark.shield")
                         .labelStyle(TightLabelStyle())
-                        .font(AppFont.text(12))
+                        .appText(12)
                         .foregroundStyle(palette.basilico)
                         .padding(.bottom, allergieNonVerificate.isEmpty ? 12 : 4)
                 }
@@ -95,15 +95,15 @@ struct ProposalCard: View {
                         Image(systemName: "exclamationmark.triangle").imageScale(.small)
                         Text("Da controllare tu: l’AI non verifica automaticamente \(allergieNonVerificate.joined(separator: ", ")).")
                     }
-                    .font(AppFont.text(12))
+                    .appText(12)
                     .foregroundStyle(palette.pomodoro)
                     .padding(.bottom, 12)
                 }
                 HStack(spacing: 8) {
                     Button("Va bene", action: onAccept)
-                        .buttonStyle(.paper(.primary, fontSize: 14, vertical: 11, radius: 10))
+                        .buttonStyle(.paperCompact(.primary, fullWidth: true))
                     Button("Rigenera", action: onRegenerate)
-                        .buttonStyle(.paper(.ghost, fontSize: 14, vertical: 11, radius: 10))
+                        .buttonStyle(.paperCompact(.ghost, fullWidth: true))
                 }
             }
         }

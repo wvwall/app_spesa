@@ -3,7 +3,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { ChevronLeft, ChevronRight, Pencil, Plus, ShieldCheck, Sparkles, Star, Trash2 } from "lucide-react";
 import { db, getOrCreateProfile, DEFAULT_DEPARTMENTS } from "../lib/database";
 import { deleteDishWithUndo, formatQuantita, toggleFavorite } from "../lib/dishes";
-import { Button, PageHeader, useUndoToast, SearchInput, Skeleton, IconButton, BottomSheet } from "../components";
+import { Button, PageHeader, useUndoToast, SearchInput, Skeleton, IconButton, BottomSheet, Marker } from "../components";
 import { NewDishSheet } from "../components/dishes/NewDishSheet";
 import { DishEditor } from "../components/dishes/DishEditor";
 import { UseInMealSheet } from "../components/dishes/UseInMealSheet";
@@ -64,7 +64,7 @@ export function Dishes() {
       <PageHeader
         title="Piatti"
         actions={
-          <IconButton tone="accent" size={40} aria-label="Nuovo piatto" onClick={() => setNuovo(true)}>
+          <IconButton aria-label="Nuovo piatto" onClick={() => setNuovo(true)}>
             <Plus size={20} strokeWidth={2.25} />
           </IconButton>
         }
@@ -84,9 +84,9 @@ export function Dishes() {
                 padding: "7px 0",
                 fontSize: 13.5,
                 fontWeight: filtro === f.id ? 700 : 500,
-                background: filtro === f.id ? "var(--evidenziatore)" : "transparent",
-                color: filtro === f.id ? "var(--on-evidenziatore)" : "var(--text-secondary)",
-                boxShadow: filtro === f.id ? "inset 0 0 0 1px var(--evidenziatore-bordo)" : undefined,
+                background: filtro === f.id ? "var(--surface-selected)" : "transparent",
+                color: filtro === f.id ? "var(--biro)" : "var(--text-secondary)",
+                boxShadow: filtro === f.id ? "inset 0 0 0 1px var(--biro)" : undefined,
               }}>
               {f.label}
             </button>
@@ -109,31 +109,26 @@ export function Dishes() {
                 key={p.id}
                 className="flex items-center gap-2 border rounded-2xl"
                 style={{
-                  // Favorites carry a faint highlighter wash, like a marked page.
-                  borderColor: p.preferito ? "var(--evidenziatore-bordo)" : "var(--border-quiet)",
-                  background: p.preferito ? "var(--evidenziatore-velo)" : "var(--surface-card)",
+                  borderColor: "var(--border-quiet)",
+                  background: "var(--surface-card)",
                   minHeight: 56,
                 }}>
                 <button type="button" onClick={() => setAperto(p.id)} className="flex-1 min-w-0 flex items-center gap-2 text-left px-3.5 py-2.5">
                   <span className="flex-1 min-w-0">
                     <span className="flex items-center gap-1.5" style={{ fontWeight: 600 }}>
-                      {p.preferito && <Star size={13} fill="var(--evidenziatore-bordo)" stroke="var(--evidenziatore-bordo)" aria-label="Preferito" />}
+                      {p.preferito && <Star size={13} fill="var(--biro)" stroke="var(--biro)" aria-label="Preferito" />}
                       <span className="truncate">{p.nome}</span>
                     </span>
                     <span style={{ display: "block", fontSize: 12.5, color: "var(--text-secondary)" }}>
-                      {n === 0 ? "Senza ingredienti" : n === 1 ? "1 ingrediente" : `${n} ingredienti`}
+                      {n === 0 ? <Marker style={{ fontSize: 12 }}>ingredienti da inserire</Marker> : n === 1 ? "1 ingrediente" : `${n} ingredienti`}
                     </span>
                   </span>
                   {p.origine === "ai" && <AiBadge />}
                   <ChevronRight size={16} style={{ color: "var(--text-secondary)", flex: "none" }} />
                 </button>
-                <button
-                  type="button"
-                  aria-label={`Elimina ${p.nome}`}
-                  onClick={() => void elimina(p.id)}
-                  style={{ color: "var(--pomodoro)", minWidth: 40, minHeight: 44, display: "grid", placeItems: "center", flex: "none" }}>
+                <IconButton tone="danger" aria-label={`Elimina ${p.nome}`} onClick={() => void elimina(p.id)} style={{ marginRight: 6 }}>
                   <Trash2 size={16} strokeWidth={2} />
-                </button>
+                </IconButton>
               </div>
             );
           })}
@@ -218,33 +213,32 @@ function DishDetail({
   return (
     <div className="flex flex-col h-full">
       <div className="px-3 pt-4 flex items-center justify-between flex-none">
-        <button type="button" onClick={onBack} className="inline-flex items-center gap-0.5" style={{ color: "var(--biro)", fontWeight: 600, minHeight: 44, padding: "0 6px" }}>
-          <ChevronLeft size={20} strokeWidth={2.25} /> Piatti
-        </button>
+        <Button variant="ghost" size="compact" onClick={onBack} style={{ marginLeft: 8 }}>
+          <ChevronLeft size={18} strokeWidth={2.25} /> Piatti
+        </Button>
         <div className="flex items-center gap-1.5 pr-2">
           <IconButton
-            size={40}
             aria-label={piatto.preferito ? "Togli dai preferiti" : "Aggiungi ai preferiti"}
             aria-pressed={piatto.preferito}
             onClick={() => void toggleFavorite(piatto)}>
             <Star
               size={18}
               strokeWidth={2}
-              fill={piatto.preferito ? "var(--evidenziatore-bordo)" : "none"}
-              stroke={piatto.preferito ? "var(--evidenziatore-bordo)" : "currentColor"}
+              fill={piatto.preferito ? "var(--biro)" : "none"}
+              stroke={piatto.preferito ? "var(--biro)" : "currentColor"}
             />
           </IconButton>
-          <IconButton size={40} aria-label="Modifica" onClick={() => setEditing(true)}>
+          <IconButton aria-label="Modifica" onClick={() => setEditing(true)}>
             <Pencil size={16} strokeWidth={2} />
           </IconButton>
-          <IconButton size={40} tone="danger" aria-label="Elimina" onClick={() => void elimina()}>
+          <IconButton tone="danger" aria-label="Elimina" onClick={() => void elimina()}>
             <Trash2 size={16} strokeWidth={2} />
           </IconButton>
         </div>
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto px-5 pb-6 flex flex-col gap-2">
-        <h1 style={{ fontFamily: "var(--font-hand)", fontWeight: 800, fontSize: 30, lineHeight: 1.15, color: "var(--biro)", margin: "4px 0 0", paddingRight: ".2em" }}>
+        <h1 style={{ fontFamily: "var(--font-hand)", fontWeight: 600, fontSize: 30, lineHeight: 1.15, color: "var(--biro)", margin: "4px 0 0", paddingRight: ".2em" }}>
           <span className="tratto-evidenziatore">{piatto.nome}</span>
         </h1>
         <div className="flex items-center gap-2" style={{ fontSize: 13, color: "var(--text-secondary)" }}>

@@ -32,6 +32,7 @@ import {
   useUndoToast,
   Button,
   IconButton,
+  AltOption,
   SearchInput,
   Badge,
   CycleNavigator,
@@ -336,10 +337,10 @@ export function WeeklyPlanner({
                   {generandoSettimana ? (
                     "Sto pensando alla settimana…"
                   ) : (
-                    <span className="inline-flex items-center gap-1.5">
-                      <Sparkles size={15} strokeWidth={2} /> Genera l'intera
+                    <>
+                      <Sparkles size={16} strokeWidth={2} /> Genera l'intera
                       settimana
-                    </span>
+                    </>
                   )}
                 </Button>
               </div>
@@ -372,7 +373,7 @@ export function WeeklyPlanner({
                     ? {
                         border: "2px solid var(--biro)",
                         borderRadius: "var(--radius-card)",
-                        padding: "var(--sp-4)",
+                        padding: "var(--space-4)",
                       }
                     : undefined
                 }>
@@ -392,8 +393,8 @@ export function WeeklyPlanner({
                       style={{
                         fontWeight: 700,
                         letterSpacing: ".04em",
-                        background: "var(--evidenziatore)",
-                        color: "var(--on-evidenziatore)",
+                        background: "var(--biro-pieno)",
+                        color: "var(--on-biro)",
                       }}>
                       Oggi
                     </Badge>
@@ -512,29 +513,21 @@ export function WeeklyPlanner({
                       {p.generato.nome}
                     </div>
                   </div>
-                  <button
-                    type="button"
+                  <IconButton
+                    tone={p.esclusa ? "positive" : "danger"}
                     onClick={() => toggleProposalExclusion(p.slotId)}
+                    aria-pressed={!p.esclusa}
                     aria-label={
                       p.esclusa
                         ? `Includi ${p.generato.nome}`
                         : `Escludi ${p.generato.nome}`
-                    }
-                    style={{
-                      color: p.esclusa ? "var(--basilico)" : "var(--pomodoro)",
-                      flex: "none",
-                      minWidth: 44,
-                      minHeight: 44,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}>
+                    }>
                     {p.esclusa ? (
                       <RotateCcw size={18} strokeWidth={2} />
                     ) : (
                       <X size={18} strokeWidth={2} />
                     )}
-                  </button>
+                  </IconButton>
                 </div>
               ))}
             </div>
@@ -676,47 +669,34 @@ function PlanSlotRow({
                 onChange={(e) => setQuery(e.target.value)}
               />
             </div>
-            <button
-              type="button"
-              className="text-xs px-1 flex-none"
-              style={{ color: "var(--text-secondary)" }}
+            <Button
+              variant="ghost"
+              size="compact"
+              style={{ flex: "none" }}
               onClick={() => {
                 setRicerca(false);
                 setQuery("");
               }}>
-              annulla
-            </button>
+              Annulla
+            </Button>
           </div>
-          <button
-            type="button"
-            className="text-left px-2.5 py-2 rounded-lg text-sm inline-flex items-center gap-1.5"
-            style={{ color: "var(--biro)", fontWeight: 600 }}
+          <AltOption
+            tone="accent"
+            icon={<Sparkles size={16} strokeWidth={2} />}
+            label={rigenerazione ? "Sto pensando a un piatto…" : piatto ? "Rigenera" : "Genera"}
+            hint="AI"
+            disabled={rigenerazione}
+            style={{ marginBottom: 0 }}
             onClick={() => void generateWithAI()}
-            disabled={rigenerazione}>
-            {rigenerazione ? (
-              "Sto pensando a un piatto…"
-            ) : (
-              <>
-                <Sparkles size={15} strokeWidth={2} />{" "}
-                {piatto ? "Rigenera" : "Genera"}
-              </>
-            )}
-          </button>
+          />
           {erroreRigenerazione && (
             <p style={{ color: "var(--pomodoro)", fontSize: 13 }}>
               {erroreRigenerazione}
             </p>
           )}
-          <div className="flex flex-col gap-0.5 max-h-56 overflow-y-auto">
+          <div className="flex flex-col gap-2 max-h-72 overflow-y-auto">
             {risultati.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                className="text-left px-2.5 py-2 rounded-lg text-sm"
-                style={{ color: "var(--text-body)", fontWeight: 600 }}
-                onClick={() => void assign(p.id)}>
-                {p.nome}
-              </button>
+              <AltOption key={p.id} label={p.nome} style={{ marginBottom: 0 }} onClick={() => void assign(p.id)} />
             ))}
             {risultati.length === 0 && testoRicerca === "" && (
               <p
@@ -729,24 +709,22 @@ function PlanSlotRow({
               </p>
             )}
             {testoRicerca !== "" && !corrispondenzaEsatta && (
-              <button
-                type="button"
-                className="text-left px-2.5 py-2 rounded-lg text-sm inline-flex items-center gap-1.5"
-                style={{ color: "var(--biro)", fontWeight: 600 }}
-                onClick={() => void createCustomAndAssign(testoRicerca)}>
-                <Plus size={15} strokeWidth={2.25} /> Usa “{testoRicerca}” così
-                com'è
-              </button>
+              <AltOption
+                tone="accent"
+                icon={<Plus size={16} strokeWidth={2.25} />}
+                label={<>Usa “{testoRicerca}” così com'è</>}
+                style={{ marginBottom: 0 }}
+                onClick={() => void createCustomAndAssign(testoRicerca)}
+              />
             )}
             {piatto && (
-              <button
-                type="button"
-                className="text-left px-2.5 py-2 rounded-lg text-sm inline-flex items-center gap-1.5"
-                style={{ color: "var(--pomodoro)", fontWeight: 600 }}
-                onClick={() => void assign(undefined)}>
-                <Trash2 size={15} strokeWidth={2.25} /> Rimuovi piatto da questo
-                pasto
-              </button>
+              <AltOption
+                tone="danger"
+                icon={<Trash2 size={16} strokeWidth={2.25} />}
+                label="Rimuovi piatto da questo pasto"
+                style={{ marginBottom: 0 }}
+                onClick={() => void assign(undefined)}
+              />
             )}
           </div>
         </div>

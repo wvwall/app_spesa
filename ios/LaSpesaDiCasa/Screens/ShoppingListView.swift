@@ -88,12 +88,8 @@ struct ShoppingListView: View {
                         }
                     } label: {
                         Image(systemName: departmentWithForm == gruppo.reparto ? "xmark" : "plus")
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(palette.biro)
-                            .frame(width: 44, height: 36)
-                            .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.paperIcon)
                     .accessibilityLabel(departmentWithForm == gruppo.reparto ? "Chiudi" : "Aggiungi in \(gruppo.reparto)")
                 }
                 .padding(.leading, 20).padding(.trailing, 8).padding(.top, 14)
@@ -224,10 +220,10 @@ struct ShoppingListView: View {
             VStack(spacing: 16) {
                 Text("Nessuna lista ancora").font(AppFont.display(20)).foregroundStyle(palette.textBody)
                 Text("Aggiungi gli articoli a mano, oppure importa una lista che hai già scritto.")
-                    .font(AppFont.text(16)).foregroundStyle(palette.textSecondary).multilineTextAlignment(.center)
+                    .appText(16).foregroundStyle(palette.textSecondary).multilineTextAlignment(.center)
                 VStack(spacing: 8) {
                     AddShoppingItemForm(reparti: ordineReparti, centered: true) { n, r, q, f, nota in addItem(n, r, q, f, nota) }
-                    Button { importOpen = true } label: { Label("Importa lista", systemImage: "tray.and.arrow.up") }
+                    Button("Importa lista") { importOpen = true }
                         .buttonStyle(.paperGhost)
                     if let esitoImport { StatusText(text: esitoImport, kind: .success) }
                 }
@@ -306,7 +302,7 @@ private struct ReviewRow: View {
         Button(action: onEdit) {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(voce.nome).font(AppFont.text(16, .medium)).foregroundStyle(palette.textBody)
+                    Text(voce.nome).appText(16, .medium).foregroundStyle(palette.textBody)
                         .multilineTextAlignment(.leading)
                     if let nota = parts.nota {
                         Text("“\(nota)”").font(AppFont.hand(15)).foregroundStyle(palette.biro)
@@ -314,7 +310,7 @@ private struct ReviewRow: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Text(Self.quantita(voce.quantita, parts.unita))
-                    .font(AppFont.text(14)).monospacedDigit()
+                    .appText(14).monospacedDigit()
                     .foregroundStyle(palette.textSecondary)
                     .lineLimit(1)
             }
@@ -430,18 +426,21 @@ struct AddShoppingItemForm: View {
         }
     }
 
-    private var collapsed: some View {
-        Button {
-            aperto = true
-            focus = .nome
-            onOpen?()
-        } label: {
-            Label("Aggiungi articolo", systemImage: "plus")
-                .labelStyle(TightLabelStyle(spacing: 6))
-                .font(AppFont.text(14, .semibold)).foregroundStyle(palette.biro).frame(minHeight: 44)
+    /// Empty list: adding by hand is the screen's one primary action. At the end of a list it is
+    /// the dashed slot of an empty place, like an empty meal in the week.
+    @ViewBuilder private var collapsed: some View {
+        if centered {
+            Button("Aggiungi articolo", action: apri)
+                .buttonStyle(.paper)
+        } else {
+            AddSlot("Aggiungi articolo", action: apri)
         }
-        .buttonStyle(.plain)
-        .frame(maxWidth: .infinity, alignment: centered ? .center : .leading)
+    }
+
+    private func apri() {
+        aperto = true
+        focus = .nome
+        onOpen?()
     }
 
     private var form: some View {
@@ -453,7 +452,7 @@ struct AddShoppingItemForm: View {
             HStack(spacing: 8) {
                 HStack(spacing: 0) {
                     TextField("q.tà", text: $quantita)
-                        .font(AppFont.text(14)).monospacedDigit()
+                        .appText(14).monospacedDigit()
                         .multilineTextAlignment(.trailing)
                         .keyboardType(.decimalPad)
                         .focused($focus, equals: .quantita)
@@ -462,7 +461,7 @@ struct AddShoppingItemForm: View {
                         .accessibilityLabel("Quantità")
                     Rectangle().fill(palette.borderQuiet).frame(width: 1).padding(.vertical, 8)
                     TextField("unità", text: $unita)
-                        .font(AppFont.text(14))
+                        .appText(14)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .focused($focus, equals: .unita)
@@ -487,7 +486,7 @@ struct AddShoppingItemForm: View {
                 Button { withAnimation(Motion.ui) { repartiAperti.toggle() } } label: {
                     HStack(spacing: 4) {
                         Text(reparto ?? "Reparto")
-                            .font(AppFont.text(14, reparto == nil ? .regular : .semibold))
+                            .appText(14, reparto == nil ? .regular : .semibold)
                             .foregroundStyle(reparto == nil ? palette.textSecondary : palette.textBody)
                             .lineLimit(1)
                         Spacer(minLength: 0)
@@ -520,21 +519,17 @@ struct AddShoppingItemForm: View {
             HStack(spacing: 4) {
                 PhotoButton(foto: $foto, errore: $erroreFoto)
                 if foto != nil {
-                    Button { foto = nil } label: {
-                        Image(systemName: "xmark").font(.system(size: 14)).foregroundStyle(palette.textSecondary)
-                            .frame(width: 32, height: 44)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Rimuovi foto")
+                    Button { foto = nil } label: { Image(systemName: "xmark") }
+                        .buttonStyle(.paperIcon(.danger))
+                        .accessibilityLabel("Rimuovi foto")
                 }
                 Spacer()
-                Button("annulla") {
+                Button("Annulla") {
                     if let onCancel { onCancel() } else { aperto = false }
                 }
-                .font(AppFont.text(14)).foregroundStyle(palette.textSecondary)
-                .buttonStyle(.plain).padding(.horizontal, 12).frame(minHeight: 44)
+                .buttonStyle(.paperCompact(.ghost))
                 Button(confirmLabel, action: submit)
-                    .buttonStyle(.paper(.primary, fullWidth: false, vertical: 11, horizontal: 22))
+                    .buttonStyle(.paperCompact(.primary))
                     .disabled(nome.trimmingCharacters(in: .whitespaces).isEmpty)
             }
             .padding(.top, 4)
@@ -547,7 +542,7 @@ struct AddShoppingItemForm: View {
 
     private func field(_ placeholder: String, _ text: Binding<String>, _ f: Field, weight: AppFont.Weight = .regular) -> some View {
         TextField(placeholder, text: text)
-            .font(AppFont.text(14, weight))
+            .appText(14, weight)
             .foregroundStyle(palette.textBody)
             .focused($focus, equals: f)
             .submitLabel(.done)

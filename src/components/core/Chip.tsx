@@ -17,15 +17,15 @@ export function Chip({ state = "default", children, style, ...rest }: ChipProps)
     font: "inherit",
     fontFamily: "var(--font-text)",
     fontWeight: 600,
-    fontSize: 14,
+    fontSize: 15,
     cursor: "pointer",
     lineHeight: 1.3,
   };
   if (state === "selected") {
     Object.assign(s, {
-      background: "var(--evidenziatore)",
-      color: "var(--on-evidenziatore)",
-      border: "1px solid var(--evidenziatore-bordo)",
+      background: "var(--surface-selected)",
+      color: "var(--biro)",
+      border: "1px solid var(--biro)",
     });
   }
   if (state === "owned") {

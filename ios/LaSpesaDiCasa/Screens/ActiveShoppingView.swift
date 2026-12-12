@@ -35,7 +35,7 @@ struct ActiveShoppingView: View {
                     .buttonStyle(.glass)
                     .buttonBorderShape(.circle)
                     .accessibilityLabel("Chiudi")
-                    Text("Esselunga").font(AppFont.text(15, .bold)).foregroundStyle(palette.textBody)
+                    Text("Esselunga").appText(15, .bold).foregroundStyle(palette.textBody)
                     Spacer()
                 }
                 ShoppingProgress(done: fatti, total: voci.count)
@@ -46,7 +46,7 @@ struct ActiveShoppingView: View {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(Departments.group(voci, ordine: profili.first?.ordineReparti ?? [], reparto: \.reparto), id: \.reparto) { gruppo in
                         Text(gruppo.reparto)
-                            .font(AppFont.text(12, .bold, relativeTo: .caption))
+                            .appText(12, .bold, relativeTo: .caption)
                             .textCase(.uppercase)
                             .tracking(12 * 0.14)
                             .foregroundStyle(palette.inchiostro70)
@@ -104,22 +104,17 @@ struct ActiveShoppingView: View {
                 Store(context: context).toggle(v, checked: !v.checked)
             }
             if v.fotoJPEG != nil {
-                Button { openPhoto = v } label: {
-                    Image(systemName: "photo").font(.system(size: 18)).foregroundStyle(palette.biro)
-                        .frame(width: 44, height: 44)
-                }
-                .buttonStyle(.plain)
+                Button { openPhoto = v } label: { Image(systemName: "photo") }
+                .buttonStyle(.paperIcon)
                 .accessibilityLabel("Apri foto di \(v.nome)")
             }
             if !v.checked {
                 Button { missingItem = v } label: {
                     Image(systemName: "exclamationmark.triangle")
-                        .font(.system(size: 17, weight: v.mancante == true ? .bold : .regular))
-                        // Neutral until actually marked missing: red is reserved for that.
-                        .foregroundStyle(v.mancante == true ? palette.pomodoro : palette.inchiostro70)
-                        .frame(width: 44, height: 44)
+                        .fontWeight(v.mancante == true ? .bold : .semibold)
                 }
-                .buttonStyle(.plain)
+                // Biro until actually marked missing: red is reserved for that.
+                .buttonStyle(.paperIcon(v.mancante == true ? .danger : .default))
                 .accessibilityLabel(v.mancante == true ? "\(v.nome): segnato come mancante" : "Manca \(v.nome)?")
                 .padding(.trailing, 4)
             }
@@ -153,7 +148,7 @@ private struct MissingSheet: View {
                 if !voce.alternative.isEmpty {
                     Label("alternative suggerite", systemImage: "checkmark.shield")
                         .labelStyle(TightLabelStyle())
-                        .font(AppFont.text(12)).foregroundStyle(palette.basilico)
+                        .appText(12).foregroundStyle(palette.basilico)
                 }
                 VStack(spacing: 8) {
                     Button(voce.mancante == true ? "L'ho trovato, non manca più" : "Segna come mancante") {
@@ -162,8 +157,7 @@ private struct MissingSheet: View {
                     }
                     .buttonStyle(voce.mancante == true ? .paperGhost : .paperWarn)
                     Button("Chiudi", action: onClose)
-                        .font(AppFont.text(14, .semibold)).foregroundStyle(palette.inchiostro70)
-                        .buttonStyle(.plain).frame(minHeight: 44)
+                        .buttonStyle(.paperGhost)
                 }
                 .padding(.top, 16)
             }

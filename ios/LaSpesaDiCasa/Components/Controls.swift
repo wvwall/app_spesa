@@ -1,13 +1,15 @@
 import SwiftUI
 
-// MARK: - Button (primary / ghost / warn) — port of components/core/Button.tsx, in capsule shape
+// MARK: - Button (primary / ghost / warn) — port of components/core/Button.tsx: the Quaderno
+// button, a rounded rectangle with radius-card (no pill buttons) and a text label only: no
+// icons in buttons with a label. Icon-only actions use PaperIconButtonStyle.
 
 struct PaperButtonStyle: ButtonStyle {
     enum Variant { case primary, ghost, warn }
     var variant: Variant = .primary
     var fullWidth = true
-    var fontSize: CGFloat = 16
-    var verticalPadding: CGFloat = 15
+    var fontSize: CGFloat = 17
+    var verticalPadding: CGFloat = 14
     var horizontalPadding: CGFloat = 16
     var radius: CGFloat = Metrics.radiusCard
 
@@ -22,10 +24,9 @@ struct PaperButtonStyle: ButtonStyle {
         @Environment(\.isEnabled) private var isEnabled
 
         var body: some View {
-            // Capsule, like the native iOS 26 buttons (Inizia la spesa, the "…" menu, the navigator).
-            let shape = Capsule()
+            let shape = RoundedRectangle(cornerRadius: style.radius, style: .continuous)
             configuration.label
-                .font(AppFont.text(style.fontSize, .bold))
+                .appText(style.fontSize, .semibold)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(foreground)
                 .padding(.vertical, style.variant == .primary ? style.verticalPadding : style.verticalPadding - 1.5)
@@ -55,33 +56,107 @@ extension ButtonStyle where Self == PaperButtonStyle {
     static var paper: PaperButtonStyle { PaperButtonStyle() }
     static var paperGhost: PaperButtonStyle { PaperButtonStyle(variant: .ghost) }
     static var paperWarn: PaperButtonStyle { PaperButtonStyle(variant: .warn) }
-    static func paper(_ variant: PaperButtonStyle.Variant, fullWidth: Bool = true, fontSize: CGFloat = 16,
-                      vertical: CGFloat = 15, horizontal: CGFloat = 16, radius: CGFloat = Metrics.radiusCard) -> PaperButtonStyle {
+    static func paper(_ variant: PaperButtonStyle.Variant, fullWidth: Bool = true, fontSize: CGFloat = 17,
+                      vertical: CGFloat = 14, horizontal: CGFloat = 16, radius: CGFloat = Metrics.radiusCard) -> PaperButtonStyle {
         PaperButtonStyle(variant: variant, fullWidth: fullWidth, fontSize: fontSize,
                          verticalPadding: vertical, horizontalPadding: horizontal, radius: radius)
     }
 }
 
-/// The primary floating call to action: Liquid Glass tinted with the biro blue.
+extension ButtonStyle where Self == PaperButtonStyle {
+    /// The compact button: inside a card, a row, a sheet or an inline form (44pt, radius 10, 15pt).
+    static func paperCompact(_ variant: PaperButtonStyle.Variant = .ghost, fullWidth: Bool = false) -> PaperButtonStyle {
+        PaperButtonStyle(variant: variant, fullWidth: fullWidth, fontSize: 15,
+                         verticalPadding: 12, horizontalPadding: 14, radius: 10)
+    }
+}
+
+/// The primary floating call to action: Liquid Glass tinted with the biro blue (an iOS control),
+/// in the Quaderno button shape (radius-card) rather than the system capsule. Text only.
 struct GlassCTA: View {
     @Environment(\.palette) private var palette
     var title: String
-    var systemImage: String?
     var action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            // HStack rather than Label: inside a List, Label styles can hide the icon.
-            HStack(spacing: 8) {
-                if let systemImage { Image(systemName: systemImage).fontWeight(.semibold) }
-                Text(title).font(AppFont.text(16, .bold))
-            }
-            .frame(maxWidth: .infinity, minHeight: 30, alignment: .center)
-            .multilineTextAlignment(.center)
+            Text(title).appText(17, .semibold)
+                .frame(maxWidth: .infinity, minHeight: 30, alignment: .center)
+                .multilineTextAlignment(.center)
         }
         .buttonStyle(.glassProminent)
+        .buttonBorderShape(.roundedRectangle(radius: Metrics.radiusCard))
         .tint(palette.biroPieno)
         .controlSize(.large)
+    }
+}
+
+// MARK: - Icon button — components/core/IconButton.tsx
+
+/// Quaderno icon button: a 44pt square of card with a 1pt line border and radius-riga; biro icon,
+/// pomodoro for danger, basilico for positive. Page actions, row actions, steppers, close buttons.
+struct PaperIconButtonStyle: ButtonStyle {
+    enum Tone { case `default`, positive, danger }
+    var tone: Tone = .default
+
+    func makeBody(configuration: Configuration) -> some View {
+        IconBody(configuration: configuration, tone: tone)
+    }
+
+    struct IconBody: View {
+        let configuration: Configuration
+        let tone: Tone
+        @Environment(\.palette) private var palette
+        @Environment(\.isEnabled) private var isEnabled
+
+        var body: some View {
+            let shape = RoundedRectangle(cornerRadius: Metrics.radiusRiga, style: .continuous)
+            configuration.label
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(tone == .danger ? palette.pomodoro : tone == .positive ? palette.basilico : palette.biro)
+                .frame(width: Metrics.touchMin, height: Metrics.touchMin)
+                .background(palette.surfaceCard, in: shape)
+                .overlay(shape.strokeBorder(palette.borderQuiet))
+                .contentShape(shape)
+                .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.45)
+        }
+    }
+}
+
+extension ButtonStyle where Self == PaperIconButtonStyle {
+    static var paperIcon: PaperIconButtonStyle { PaperIconButtonStyle() }
+    static func paperIcon(_ tone: PaperIconButtonStyle.Tone) -> PaperIconButtonStyle { PaperIconButtonStyle(tone: tone) }
+}
+
+// MARK: - Add slot — components/core/AddSlot.tsx
+
+/// Riquadro tratteggiato (Cartoleria): an empty place to fill, "+ aggiungi articolo". Dashed line
+/// border, transparent, the plus in biro: the same shape as an empty meal in the week.
+struct AddSlot: View {
+    @Environment(\.palette) private var palette
+    var title: String
+    var action: () -> Void
+
+    init(_ title: String, action: @escaping () -> Void) {
+        self.title = title
+        self.action = action
+    }
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: Metrics.radiusCard, style: .continuous)
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: "plus").font(.system(size: 15, weight: .semibold)).foregroundStyle(palette.biro)
+                Text(title).appText(15, .medium).foregroundStyle(palette.textSecondary)
+                    .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 14)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .overlay(shape.strokeBorder(palette.borderQuiet, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+            .contentShape(shape)
+        }
+        .buttonStyle(.plain)
     }
 }
 
@@ -104,7 +179,7 @@ struct Chip: View {
         let shape = RoundedRectangle(cornerRadius: Metrics.radiusChip, style: .continuous)
         Button(action: action) {
             Text(title)
-                .font(AppFont.text(14, .semibold, relativeTo: .subheadline))
+                .appText(15, .semibold, relativeTo: .subheadline)
                 .foregroundStyle(foreground)
                 .padding(.vertical, 9)
                 .padding(.horizontal, 14)
@@ -119,7 +194,7 @@ struct Chip: View {
     private var foreground: Color {
         switch state {
         case .default: palette.textBody
-        case .selected: palette.onEvidenziatore
+        case .selected: palette.biro
         case .owned: palette.basilico
         case .allergen: palette.pomodoro
         }
@@ -128,7 +203,7 @@ struct Chip: View {
     private var background: Color {
         switch state {
         case .default: palette.surfaceCard
-        case .selected: palette.evidenziatore
+        case .selected: palette.biroChiaro
         case .owned, .allergen: .clear
         }
     }
@@ -136,7 +211,7 @@ struct Chip: View {
     private var border: Color {
         switch state {
         case .default: palette.borderQuiet
-        case .selected: palette.evidenziatoreBordo
+        case .selected: palette.biro
         case .owned: palette.basilico
         case .allergen: palette.pomodoro
         }
@@ -187,35 +262,6 @@ struct FlowLayout: Layout {
     }
 }
 
-// MARK: - IconButton — components/core/IconButton.tsx
-
-struct IconSquareButton: View {
-    /// accent: main row action; neutral: secondary; danger: destructive (pomodoro icon).
-    enum Tone { case neutral, accent, danger }
-    @Environment(\.palette) private var palette
-    var systemImage: String
-    var label: String
-    var tone: Tone = .neutral
-    var size: CGFloat = 36
-    var action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: systemImage)
-                .font(.system(size: 15, weight: .medium))
-                .foregroundStyle(tone == .accent ? palette.biro : tone == .danger ? palette.pomodoro : palette.textSecondary)
-                .frame(width: size, height: size)
-                // Neutral/danger: card surface at 75%, less prominent than the opaque cards around it.
-                .background(tone == .accent ? palette.biroChiaro : palette.surfaceCard.opacity(0.75),
-                            in: RoundedRectangle(cornerRadius: Metrics.radiusChip, style: .continuous))
-                .frame(minWidth: Metrics.touchMin, minHeight: Metrics.touchMin)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
-    }
-}
-
 // MARK: - Text fields
 
 /// Bordered paper text field (8pt radius, quiet border, biro when focused).
@@ -234,7 +280,7 @@ struct PaperField: View {
 
     var body: some View {
         TextField(placeholder, text: $text)
-            .font(AppFont.text(fontSize, weight))
+            .appText(fontSize, weight)
             .foregroundStyle(palette.textBody)
             .multilineTextAlignment(alignment)
             .keyboardType(keyboard)
@@ -292,7 +338,7 @@ struct AIBadge: View {
     var body: some View {
         Label("AI", systemImage: "sparkles")
             .labelStyle(TightLabelStyle(spacing: 4))
-            .font(AppFont.text(11, .regular, relativeTo: .caption2))
+            .appText(11, .regular, relativeTo: .caption2)
             .foregroundStyle(palette.biro)
             .padding(.vertical, 3)
             .padding(.horizontal, 8)
@@ -317,7 +363,7 @@ struct OfflineBadge: View {
             Image(systemName: "wifi.slash").foregroundStyle(palette.basilico).imageScale(.small)
             Text("Offline — tutto salvato sul telefono")
         }
-        .font(AppFont.text(12, relativeTo: .caption))
+        .appText(12, relativeTo: .caption)
         .foregroundStyle(palette.textSecondary)
     }
 }
@@ -369,7 +415,7 @@ struct CycleNavigator: View {
             .accessibilityLabel("Settimana precedente")
             .foregroundStyle(palette.textSecondary)
             Button(action: onOggi) {
-                Text("oggi").font(AppFont.text(14, .semibold)).padding(.horizontal, 4).frame(height: 40)
+                Text("oggi").appText(14, .semibold).padding(.horizontal, 4).frame(height: 40)
                     .contentShape(Rectangle())
             }
             .foregroundStyle(palette.biro)
@@ -415,7 +461,7 @@ struct PageHeader<Actions: View>: View {
             }
             .frame(minHeight: 44)
             if let subtitle {
-                Text(subtitle).font(AppFont.text(13)).foregroundStyle(palette.textSecondary)
+                Text(subtitle).appText(13).foregroundStyle(palette.textSecondary)
             }
         }
         .padding(.horizontal, 20)
@@ -462,13 +508,13 @@ struct UndoToast: View {
         if let req = center.current {
             VStack(spacing: 0) {
                 HStack(spacing: 12) {
-                    Text(req.message).font(AppFont.text(14)).lineLimit(2)
+                    Text(req.message).appText(14).lineLimit(2)
                     Spacer(minLength: 0)
                     Button {
                         center.current = nil
                         req.onUndo()
                     } label: {
-                        Text("Annulla").font(AppFont.text(14, .bold)).underline().padding(.horizontal, 14)
+                        Text("Annulla").appText(14, .bold).underline().padding(.horizontal, 14)
                             .frame(minHeight: 44)
                     }
                     .buttonStyle(.plain)
@@ -511,7 +557,7 @@ struct ToastModifier: ViewModifier {
         content.overlay(alignment: .top) {
             if let message {
                 Text(message)
-                    .font(AppFont.text(14, .medium))
+                    .appText(14, .medium)
                     .foregroundStyle(palette.textBody)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 12)
@@ -549,7 +595,7 @@ struct SheetHeader: View {
                 .foregroundStyle(palette.textBody)
             if let intro {
                 Text(intro)
-                    .font(AppFont.text(13.5, relativeTo: .subheadline))
+                    .appText(13.5, relativeTo: .subheadline)
                     .foregroundStyle(palette.textSecondary)
                     .padding(.bottom, 12)
                     .fixedSize(horizontal: false, vertical: true)
@@ -569,22 +615,33 @@ extension View {
     }
 }
 
+/// A choice in a sheet or a picker: a card row with a line border and radius-riga (Quaderno
+/// `BottomSheet`). Use it instead of bare text buttons for lists of options.
 struct AltOption: View {
+    enum Tone { case `default`, accent, danger }
     @Environment(\.palette) private var palette
+    @Environment(\.isEnabled) private var isEnabled
     var label: String
+    var hint: String? = nil
+    var tone: Tone = .default
     var action: () -> Void
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: Metrics.radiusRiga, style: .continuous)
         Button(action: action) {
-            Text(label)
-                .font(AppFont.text(16, .semibold))
-                .foregroundStyle(palette.textBody)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 13)
-                .padding(.horizontal, 14)
-                .background(palette.surfaceCard, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(palette.borderQuiet))
-                .contentShape(Rectangle())
+            HStack(spacing: 10) {
+                Text(label).appText(17, .semibold).multilineTextAlignment(.leading)
+                Spacer(minLength: 8)
+                if let hint { Text(hint).appText(13, .medium).foregroundStyle(palette.textSecondary) }
+            }
+            .foregroundStyle(tone == .danger ? palette.pomodoro : tone == .accent ? palette.biro : palette.textBody)
+            .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
+            .padding(.vertical, 12)
+            .padding(.horizontal, 14)
+            .background(palette.surfaceCard, in: shape)
+            .overlay(shape.strokeBorder(palette.borderQuiet))
+            .contentShape(shape)
+            .opacity(isEnabled ? 1 : 0.45)
         }
         .buttonStyle(.plain)
     }
@@ -599,7 +656,7 @@ struct StatusText: View {
 
     var body: some View {
         Text(text)
-            .font(AppFont.text(13, relativeTo: .footnote))
+            .appText(13, relativeTo: .footnote)
             .foregroundStyle(kind == .error ? palette.pomodoro : kind == .success ? palette.basilico : palette.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(kind == .error ? .isStaticText : [])
@@ -705,14 +762,41 @@ nonisolated struct HighlighterRenderer: TextRenderer {
     }
 }
 
+/// Evidenziatore (Cartoleria `highlight`): marks only what is still to do — "ingredienti da
+/// inserire", "2 pasti da decidere". Never a selection, a favorite or "today", never over a quantity.
+struct Marker: View {
+    @Environment(\.palette) private var palette
+    var text: String
+    var size: CGFloat
+    var tilt: Bool
+
+    init(_ text: String, size: CGFloat = 12, tilt: Bool = false) {
+        self.text = text
+        self.size = size
+        self.tilt = tilt
+    }
+
+    var body: some View {
+        Text(text)
+            .appText(size, .semibold, relativeTo: .caption)
+            .foregroundStyle(palette.onEvidenziatore)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 1)
+            .background(palette.evidenziatore,
+                        in: UnevenRoundedRectangle(topLeadingRadius: 2, bottomLeadingRadius: 8,
+                                                   bottomTrailingRadius: 3, topTrailingRadius: 10))
+            .rotationEffect(.degrees(tilt ? -1.5 : 0))
+    }
+}
+
 extension Text {
-    /// Handwritten title with a highlighter pass under it.
+    /// Handwritten title with a highlighter pass under it: the only decorative yellow.
     func highlighted(_ palette: Palette) -> some View {
         textRenderer(HighlighterRenderer(color: palette.evidenziatoreTratto))
     }
 }
 
-/// Segmented filter in the notebook style: the selected segment is a highlighter mark.
+/// Segmented filter in the notebook style: the selected segment is light biro (Cartoleria `selected`).
 struct HighlightSegmented<Value: Hashable>: View {
     @Environment(\.palette) private var palette
     @Namespace private var ns
@@ -727,13 +811,13 @@ struct HighlightSegmented<Value: Hashable>: View {
                     withAnimation(.snappy(duration: 0.25)) { selection = opt.value }
                 } label: {
                     Text(opt.label)
-                        .font(AppFont.text(14, on ? .semibold : .medium))
-                        .foregroundStyle(on ? palette.onEvidenziatore : palette.textSecondary)
+                        .appText(14, on ? .semibold : .medium)
+                        .foregroundStyle(on ? palette.biro : palette.textSecondary)
                         .frame(maxWidth: .infinity, minHeight: 34)
                         .background {
                             if on {
-                                Capsule().fill(palette.evidenziatore)
-                                    .overlay(Capsule().strokeBorder(palette.evidenziatoreBordo))
+                                Capsule().fill(palette.biroChiaro)
+                                    .overlay(Capsule().strokeBorder(palette.biro))
                                     .matchedGeometryEffect(id: "sel", in: ns)
                             }
                         }

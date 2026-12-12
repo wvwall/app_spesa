@@ -21,7 +21,7 @@ export function PageHeader({ title, actions, subtitle }: Props) {
           className="min-w-0 flex-1"
           style={{
             fontFamily: "var(--font-hand)",
-            fontWeight: 800,
+            fontWeight: 600,
             fontSize: 28,
             lineHeight: 1.2,
             letterSpacing: "-0.02em",

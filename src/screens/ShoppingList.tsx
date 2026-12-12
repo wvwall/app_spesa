@@ -20,20 +20,8 @@ import { groupByDepartment } from "../lib/departments";
 import { splitUnitFromNote, joinUnitAndNote, UNITA_SUGGERITE } from "../lib/textImport";
 import { buildListText, shareOrDownloadText } from "../lib/listExport";
 import { formatQuantita } from "../lib/dishes";
-import { Button, PageHeader, useUndoToast, Chip, CycleNavigator, Skeleton, ShoppingImportSheet } from "../components";
+import { AddSlot, Button, IconButton, PageHeader, useUndoToast, Chip, CycleNavigator, Skeleton, ShoppingImportSheet } from "../components";
 import type { ShoppingListItem } from "../lib/models";
-
-/** Secondary list tools: icon over a short label, three per row, still 44px+ tall. */
-const COMPACT_ACTION: CSSProperties = {
-  display: "flex",
-  flexDirection: "column",
-  alignItems: "center",
-  justifyContent: "center",
-  gap: 4,
-  padding: "9px 4px",
-  fontSize: 13,
-  minHeight: 60,
-};
 
 interface Props {
   cycleOffset: number;
@@ -213,14 +201,9 @@ export function ShoppingList({ cycleOffset, onCycleOffsetChange, onStartShopping
                     onCancel={() => setDepartmentWithForm(null)}
                   />
                 ) : (
-                  <button
-                    type="button"
-                    className="inline-flex items-center gap-1 text-xs"
-                    style={{ color: "var(--biro)", minHeight: 36 }}
-                    onClick={() => setDepartmentWithForm(reparto)}
-                  >
-                    <Plus size={14} /> Aggiungi in {reparto}
-                  </button>
+                  <AddSlot onClick={() => setDepartmentWithForm(reparto)} style={{ marginTop: 6 }}>
+                    Aggiungi in {reparto}
+                  </AddSlot>
                 )}
               </div>
             </div>
@@ -238,19 +221,20 @@ export function ShoppingList({ cycleOffset, onCycleOffsetChange, onStartShopping
             <div className="grid grid-cols-3 gap-2">
               <Button
                 variant="ghost"
-                style={COMPACT_ACTION}
+                size="compact"
+                fullWidth
                 onClick={() => void sortByDepartment()}
                 disabled={ordinando}
               >
-                <ArrowDownWideNarrow size={17} strokeWidth={2} />
+                <ArrowDownWideNarrow size={16} strokeWidth={2} />
                 {ordinando ? "Ordino…" : "Ordina"}
               </Button>
-              <Button variant="ghost" style={COMPACT_ACTION} onClick={exportText}>
-                <Share2 size={17} strokeWidth={2} />
+              <Button variant="ghost" size="compact" fullWidth onClick={exportText}>
+                <Share2 size={16} strokeWidth={2} />
                 Esporta
               </Button>
-              <Button variant="ghost" style={COMPACT_ACTION} onClick={() => setImportOpen(true)}>
-                <Upload size={17} strokeWidth={2} />
+              <Button variant="ghost" size="compact" fullWidth onClick={() => setImportOpen(true)}>
+                <Upload size={16} strokeWidth={2} />
                 Importa
               </Button>
             </div>
@@ -260,14 +244,9 @@ export function ShoppingList({ cycleOffset, onCycleOffsetChange, onStartShopping
             {esitoImport && (
               <p style={{ color: "var(--basilico)", fontSize: 13, margin: 0 }}>{esitoImport}</p>
             )}
-            <button
-              type="button"
-              onClick={() => void clearList()}
-              className="self-center"
-              style={{ color: "var(--pomodoro)", fontSize: 13, marginTop: 28, minHeight: 44, padding: "0 12px" }}
-            >
+            <Button variant="warn" onClick={() => void clearList()} style={{ marginTop: 28 }}>
               Svuota lista
-            </button>
+            </Button>
           </div>
         </div>
       ) : (
@@ -279,9 +258,7 @@ export function ShoppingList({ cycleOffset, onCycleOffsetChange, onStartShopping
           <div className="w-full flex flex-col gap-2">
             <AddShoppingItemForm reparti={ordineReparti} onAdd={addItem} centered />
             <Button variant="ghost" onClick={() => setImportOpen(true)}>
-              <span className="inline-flex items-center gap-1.5">
-                <Upload size={15} strokeWidth={2.25} /> Importa lista
-              </span>
+              <Upload size={16} strokeWidth={2.25} /> Importa lista
             </Button>
           </div>
         </div>
@@ -383,15 +360,14 @@ function AddShoppingItemForm({
   }
 
   if (!aperto) {
-    return (
-      <button
-        type="button"
-        className={`inline-flex items-center gap-1.5 text-sm${centered ? " self-center" : ""}`}
-        style={{ color: "var(--biro)", fontWeight: 600, minHeight: 44 }}
-        onClick={() => setAperto(true)}
-      >
-        <Plus size={16} strokeWidth={2.25} /> Aggiungi articolo
-      </button>
+    // Empty list: adding by hand is the screen's one primary action. At the end of a list it is
+    // the dashed slot of an empty place, like an empty meal in the week.
+    return centered ? (
+      <Button onClick={() => setAperto(true)}>
+        <Plus size={18} strokeWidth={2.25} /> Aggiungi articolo
+      </Button>
+    ) : (
+      <AddSlot onClick={() => setAperto(true)}>Aggiungi articolo</AddSlot>
     );
   }
 
@@ -507,8 +483,18 @@ function AddShoppingItemForm({
       {/* Actions on one row: photo on the left, cancel and confirm on the right. */}
       <div className="flex items-center gap-1 pt-1">
         <label
-          className="inline-flex items-center gap-1.5 text-sm cursor-pointer"
-          style={{ color: "var(--biro)", minHeight: 44 }}
+          className="inline-flex items-center cursor-pointer"
+          style={{
+            gap: 6,
+            minHeight: 44,
+            padding: "0 12px",
+            boxSizing: "border-box",
+            border: "1.5px solid var(--biro)",
+            borderRadius: 10,
+            color: "var(--biro)",
+            fontSize: 15,
+            fontWeight: 600,
+          }}
         >
           {fotoDataUrl ? (
             <img src={fotoDataUrl} alt="Anteprima" className="h-8 w-8 rounded-md object-cover" />
@@ -525,32 +511,22 @@ function AddShoppingItemForm({
           />
         </label>
         {fotoDataUrl && (
-          <button
-            type="button"
-            aria-label="Rimuovi foto"
-            onClick={() => setFotoDataUrl(undefined)}
-            style={{ color: "var(--text-secondary)", minWidth: 32, minHeight: 44, display: "grid", placeItems: "center" }}
-          >
+          <IconButton tone="danger" aria-label="Rimuovi foto" onClick={() => setFotoDataUrl(undefined)}>
             <X size={16} />
-          </button>
+          </IconButton>
         )}
-        <button
-          type="button"
-          className="ml-auto text-sm px-3"
-          style={{ color: "var(--text-secondary)", minHeight: 44 }}
+        <Button
+          variant="ghost"
+          size="compact"
+          style={{ marginLeft: "auto" }}
           onClick={() => {
             if (onCancel) onCancel();
             else setAperto(false);
           }}
         >
-          annulla
-        </button>
-        <Button
-          fullWidth={false}
-          onClick={() => void submit()}
-          disabled={!nome.trim() || isSaving}
-          style={{ padding: "11px 22px" }}
-        >
+          Annulla
+        </Button>
+        <Button size="compact" onClick={() => void submit()} disabled={!nome.trim() || isSaving}>
           {confirmLabel}
         </Button>
       </div>
@@ -618,14 +594,9 @@ function ShoppingListReviewRow({ voce, first, onEdit }: { voce: ShoppingListItem
           {quantitaLeggibile(voce.quantita, unita)}
         </span>
       </button>
-      <button
-        type="button"
-        aria-label={`Rimuovi ${voce.nome}`}
-        onClick={() => void removeItem()}
-        style={{ color: "var(--pomodoro)", minWidth: 42, minHeight: 44, display: "grid", placeItems: "center", flex: "none" }}
-      >
-        <Trash2 size={15} strokeWidth={2} />
-      </button>
+      <IconButton tone="danger" aria-label={`Rimuovi ${voce.nome}`} onClick={() => void removeItem()} style={{ marginRight: 6 }}>
+        <Trash2 size={16} strokeWidth={2} />
+      </IconButton>
     </div>
   );
 }

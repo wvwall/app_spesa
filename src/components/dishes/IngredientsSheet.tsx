@@ -7,6 +7,8 @@ import { groupByDepartment } from "../../lib/departments";
 import type { Ingredient } from "../../lib/models";
 import { BottomSheet } from "../navigation/BottomSheet";
 import { Button } from "../core/Button";
+import { IconButton } from "../core/IconButton";
+import { AddSlot } from "../core/AddSlot";
 import { Chip } from "../core/Chip";
 import { SearchInput } from "../core/SearchInput";
 import { useUndoToast } from "../feedback/UndoToast";
@@ -69,9 +71,9 @@ export function IngredientsSheet({ open, reparti, onClose }: Props) {
             <div className="flex-1">
               <SearchInput placeholder="Cerca un ingrediente…" value={query} onChange={(e) => setQuery(e.target.value)} />
             </div>
-            <Button fullWidth={false} variant="ghost" aria-label="Nuovo ingrediente" onClick={() => setModifica("nuovo")} style={{ padding: "10px 14px" }}>
-              <Plus size={16} strokeWidth={2.25} />
-            </Button>
+            <IconButton aria-label="Nuovo ingrediente" onClick={() => setModifica("nuovo")}>
+              <Plus size={18} strokeWidth={2.25} />
+            </IconButton>
           </div>
           {groupByDepartment(visibili, reparti).map(({ reparto, voci }) => (
             <section key={reparto}>
@@ -98,13 +100,11 @@ export function IngredientsSheet({ open, reparti, onClose }: Props) {
           ))}
           {visibili.length === 0 && (
             <p style={{ textAlign: "center", color: "var(--text-secondary)", fontSize: 14, padding: "16px 0" }}>
-              Nessun ingrediente trovato.{" "}
-              {testo && (
-                <button type="button" onClick={() => setModifica("nuovo")} style={{ color: "var(--biro)", fontWeight: 600 }}>
-                  Aggiungi “{query.trim()}”
-                </button>
-              )}
+              Nessun ingrediente trovato.
             </p>
+          )}
+          {visibili.length === 0 && testo && (
+            <AddSlot onClick={() => setModifica("nuovo")}>Aggiungi “{query.trim()}”</AddSlot>
           )}
         </div>
       )}
@@ -177,13 +177,9 @@ function IngredientForm({
         Annulla
       </Button>
       {onDelete && (
-        <button
-          type="button"
-          onClick={onDelete}
-          className="inline-flex items-center justify-center gap-1.5"
-          style={{ color: "var(--pomodoro)", fontWeight: 600, minHeight: 44 }}>
-          <Trash2 size={15} strokeWidth={2} /> Elimina ingrediente
-        </button>
+        <Button variant="warn" onClick={onDelete}>
+          <Trash2 size={16} strokeWidth={2} /> Elimina ingrediente
+        </Button>
       )}
     </div>
   );

@@ -57,7 +57,7 @@ struct DishesView: View {
                         Label(p.preferito ? "Togli" : "Preferito", systemImage: p.preferito ? "star.slash" : "star")
                             .labelStyle(.titleAndIcon)
                     }
-                    .tint(palette.evidenziatoreBordo)
+                    .tint(palette.biro)
                 }
                 .contextMenu {
                     Button { Store(context: context).toggleFavorite(p) } label: {
@@ -132,7 +132,7 @@ struct DishesView: View {
                 }
             }
         }
-        .font(AppFont.text(14))
+        .appText(14)
         .foregroundStyle(palette.textSecondary)
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
@@ -161,7 +161,7 @@ private struct BottomSearch: View {
                 HStack(spacing: 8) {
                     Image(systemName: "magnifyingglass").foregroundStyle(palette.textSecondary)
                     TextField("Cerca un piatto…", text: $query)
-                        .font(AppFont.text(16))
+                        .appText(16)
                         .foregroundStyle(palette.textBody)
                         .focused($focused)
                         .submitLabel(.search)
@@ -214,14 +214,18 @@ private struct DishRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     if piatto.preferito {
-                        Image(systemName: "star.fill").font(.system(size: 12)).foregroundStyle(palette.evidenziatoreBordo)
+                        Image(systemName: "star.fill").font(.system(size: 12)).foregroundStyle(palette.biro)
                             .accessibilityLabel("Preferito")
                     }
-                    Text(piatto.nome).font(AppFont.text(16, .semibold)).foregroundStyle(palette.textBody)
+                    Text(piatto.nome).appText(16, .semibold).foregroundStyle(palette.textBody)
                         .multilineTextAlignment(.leading)
                 }
-                Text(ingredienti == 0 ? "Senza ingredienti" : ingredienti == 1 ? "1 ingrediente" : "\(ingredienti) ingredienti")
-                    .font(AppFont.text(12.5)).foregroundStyle(palette.textSecondary)
+                if ingredienti == 0 {
+                    Marker("ingredienti da inserire")
+                } else {
+                    Text(ingredienti == 1 ? "1 ingrediente" : "\(ingredienti) ingredienti")
+                        .appText(12.5).foregroundStyle(palette.textSecondary)
+                }
             }
             Spacer(minLength: 8)
             if piatto.origine == .ai { AIBadge() }
@@ -230,11 +234,8 @@ private struct DishRow: View {
         }
         .padding(.horizontal, 14).padding(.vertical, 8)
         .frame(minHeight: 52)
-        // Favorites carry a faint highlighter wash, like a marked page.
-        .background(piatto.preferito ? palette.evidenziatoreVelo : palette.surfaceCard,
-                    in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
-            .strokeBorder(piatto.preferito ? palette.evidenziatoreBordo : palette.borderQuiet))
+        .background(palette.surfaceCard, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(palette.borderQuiet))
         .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 }

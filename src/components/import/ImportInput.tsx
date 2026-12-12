@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { FileText, X } from "lucide-react";
+import { Button } from "../core/Button";
 
 interface Props {
   value: string;
@@ -40,23 +41,13 @@ export function ImportInput({ value, onChange, placeholder }: Props) {
         }}
       />
       <div className="flex items-center gap-3 flex-wrap">
-        <button
-          type="button"
-          className="inline-flex items-center gap-1.5 text-sm"
-          style={{ color: "var(--biro)", fontWeight: 600, minHeight: 44 }}
-          onClick={() => fileRef.current?.click()}
-        >
+        <Button variant="ghost" size="compact" onClick={() => fileRef.current?.click()}>
           <FileText size={16} /> Carica un file di testo
-        </button>
+        </Button>
         {value && (
-          <button
-            type="button"
-            className="inline-flex items-center gap-1 text-xs"
-            style={{ color: "var(--text-secondary)", minHeight: 44 }}
-            onClick={() => onChange("")}
-          >
-            <X size={14} /> Svuota
-          </button>
+          <Button variant="ghost" size="compact" onClick={() => onChange("")}>
+            <X size={16} /> Svuota
+          </Button>
         )}
         <input
           ref={fileRef}

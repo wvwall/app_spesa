@@ -6,7 +6,7 @@ import { db, getOrCreateProfile, DEFAULT_DEPARTMENTS } from "../lib/database";
 import { applyTheme } from "../lib/theme";
 import { removeGeminiApiKey, GEMINI_SETTINGS_ID } from "../lib/aiSettings";
 import { downloadBackup, importBackup } from "../lib/backup";
-import { Button, PageHeader, Chip, GeminiKeySheet, IngredientsSheet } from "../components";
+import { Button, IconButton, PageHeader, Chip, GeminiKeySheet, IngredientsSheet } from "../components";
 import type { Theme } from "../lib/models";
 import { CATALOGO_ALLERGENI, trovaAllergene } from "../lib/allergens";
 import packageJson from "../../package.json";
@@ -107,13 +107,13 @@ export function Settings() {
           >
             <span style={{ fontWeight: 600 }}>Porzioni predefinite</span>
             <div className="flex items-center gap-3">
-              <button onClick={() => void changeServings(-1)} aria-label="Diminuisci" style={{ display: "flex" }}>
-                <Minus size={16} strokeWidth={2.25} />
-              </button>
+              <IconButton onClick={() => void changeServings(-1)} aria-label="Diminuisci">
+                <Minus size={18} strokeWidth={2.25} />
+              </IconButton>
               <span style={{ fontWeight: 700, color: "var(--biro)" }}>{profilo.porzioniDefault} persone</span>
-              <button onClick={() => void changeServings(1)} aria-label="Aumenta" style={{ display: "flex" }}>
-                <Plus size={16} strokeWidth={2.25} />
-              </button>
+              <IconButton onClick={() => void changeServings(1)} aria-label="Aumenta">
+                <Plus size={18} strokeWidth={2.25} />
+              </IconButton>
             </div>
           </div>
         </section>
@@ -169,10 +169,10 @@ export function Settings() {
                 critica. Confermi di volerlo disattivare?
               </p>
               <div className="flex gap-2">
-                <Button variant="warn" onClick={() => void removeAllergene(confermaRimozioneAllergene)}>
+                <Button size="compact" fullWidth variant="warn" onClick={() => void removeAllergene(confermaRimozioneAllergene)}>
                   Rimuovi
                 </Button>
-                <Button variant="ghost" onClick={() => setConfermaRimozioneAllergene(null)}>
+                <Button size="compact" fullWidth variant="ghost" onClick={() => setConfermaRimozioneAllergene(null)}>
                   Annulla
                 </Button>
               </div>
@@ -206,10 +206,10 @@ export function Settings() {
               }}
             />
             <Button
-              fullWidth={false}
+              size="compact"
               onClick={() => void addAllergene(nuovoAllergene)}
               disabled={!nuovoAllergene.trim()}
-              style={{ padding: "10px 14px", fontSize: 14, flex: "none" }}
+              style={{ flex: "none" }}
             >
               Aggiungi
             </Button>
@@ -242,11 +242,7 @@ export function Settings() {
                 {chiaveGeminiConfigurata ? "Chiave configurata su questo browser" : "Chiave non configurata"}
               </div>
             </div>
-            <Button
-              fullWidth={false}
-              onClick={() => setDialogChiaveAI(true)}
-              style={{ padding: "10px 12px", fontSize: 13.5, flex: "none" }}
-            >
+            <Button size="compact" onClick={() => setDialogChiaveAI(true)} style={{ flex: "none" }}>
               {chiaveGeminiConfigurata ? "Sostituisci" : "Configura"}
             </Button>
           </div>
@@ -254,7 +250,7 @@ export function Settings() {
             <Button
               variant="warn"
               onClick={() => setConfermaRimozioneChiave(true)}
-              style={{ marginTop: 8, fontSize: 14 }}
+              style={{ marginTop: 8 }}
             >
               Rimuovi chiave
             </Button>
@@ -265,10 +261,10 @@ export function Settings() {
                 Rimuovere la chiave da questo browser? Le funzioni base continueranno a essere disponibili.
               </p>
               <div className="flex gap-2">
-                <Button variant="warn" onClick={() => void handleRemoveGeminiKey()}>
+                <Button size="compact" fullWidth variant="warn" onClick={() => void handleRemoveGeminiKey()}>
                   Rimuovi
                 </Button>
-                <Button variant="ghost" onClick={() => setConfermaRimozioneChiave(false)}>
+                <Button size="compact" fullWidth variant="ghost" onClick={() => setConfermaRimozioneChiave(false)}>
                   Annulla
                 </Button>
               </div>
