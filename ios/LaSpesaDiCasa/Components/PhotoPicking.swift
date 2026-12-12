@@ -65,14 +65,12 @@ struct PhotoButton: View {
                 if let foto, let ui = UIImage(data: foto) {
                     Image(uiImage: ui).resizable().scaledToFill().frame(width: 32, height: 32)
                         .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-                } else {
-                    Image(systemName: "photo.badge.plus").font(.system(size: 17))
                 }
-                Text(foto == nil ? "Foto" : "Cambia").font(AppFont.text(14))
+                Text(foto == nil ? "Foto" : "Cambia")
             }
-            .foregroundStyle(palette.biro)
-            .frame(minHeight: 44)
         }
+        // A compact ghost button of the system (the menu keeps the system's two choices).
+        .buttonStyle(.paperCompact(.ghost))
         .photosPicker(isPresented: $showLibrary, selection: $libraryItem, matching: .images)
         .fullScreenCover(isPresented: $showCamera) {
             CameraPicker { image in set(image) }.ignoresSafeArea()

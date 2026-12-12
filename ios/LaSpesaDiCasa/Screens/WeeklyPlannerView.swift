@@ -120,17 +120,17 @@ struct WeeklyPlannerView: View {
         let iso = CycleCalendar.toIsoDate(giorno)
         HStack(spacing: 8) {
             Text(CycleCalendar.formatDayLabel(giorno))
-                .font(AppFont.text(12, .bold, relativeTo: .caption))
+                .appText(12, .bold, relativeTo: .caption)
                 .textCase(.uppercase)
                 .tracking(12 * 0.12)
                 .foregroundStyle(oggi ? palette.biro : palette.textSecondary)
             if oggi {
                 Text("Oggi")
-                    .font(AppFont.text(11, .bold, relativeTo: .caption2))
+                    .appText(11, .bold, relativeTo: .caption2)
                     .tracking(0.44)
-                    .foregroundStyle(palette.onEvidenziatore)
+                    .foregroundStyle(palette.onBiro)
                     .padding(.vertical, 2).padding(.horizontal, 8)
-                    .background(palette.evidenziatore, in: Capsule())
+                    .background(palette.biroPieno, in: Capsule())
             }
         }
         .accessibilityAddTraits(.isHeader)
@@ -187,7 +187,7 @@ struct WeeklyPlannerView: View {
                 .tracking(-0.22)
                 .foregroundStyle(palette.textBody)
             Text("Scegli un piatto per un giorno qui sotto, o fatti proporre l'intera settimana.")
-                .font(AppFont.text(15))
+                .appText(15)
                 .foregroundStyle(palette.textSecondary)
                 .multilineTextAlignment(.center)
         }
@@ -314,65 +314,44 @@ private struct PlanSlotRow: View {
         return VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 TextField("Cerca o scrivi un piatto…", text: $query)
-                    .font(AppFont.text(16))
+                    .appText(16)
                     .focused($searchFocused)
                     .submitLabel(.done)
                     .padding(.horizontal, 12).padding(.vertical, 11)
                     .background(palette.surfaceCard, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .strokeBorder(searchFocused ? palette.biro : palette.borderQuiet))
-                Button("annulla") { close() }
-                    .font(AppFont.text(12)).foregroundStyle(palette.textSecondary)
-                    .buttonStyle(.plain).frame(minHeight: 44)
+                Button("Annulla") { close() }
+                    .buttonStyle(.paperCompact(.ghost))
             }
-            Button { Task { await generateWithAI() } } label: {
-                Group {
-                    if generando {
-                        HStack(spacing: 6) { ProgressView().controlSize(.small); Text("Sto pensando a un piatto…") }
-                    } else {
-                        Label(piatto == nil ? "Genera" : "Rigenera", systemImage: "sparkles")
-                    }
-                }
-                .font(AppFont.text(14, .semibold))
-                .foregroundStyle(palette.biro)
-                .padding(.horizontal, 10).frame(minHeight: 40, alignment: .leading)
+            AltOption(label: generando ? "Sto pensando a un piatto…" : piatto == nil ? "Genera" : "Rigenera",
+                      hint: "AI", tone: .accent) {
+                Task { await generateWithAI() }
             }
-            .buttonStyle(.plain)
             .disabled(generando)
             if let errore { StatusText(text: errore, kind: .error) }
             ScrollView {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 8) {
                     ForEach(risultati) { p in
-                        Button { assign(p.id) } label: {
-                            Text(p.nome).font(AppFont.text(14, .semibold)).foregroundStyle(palette.textBody)
-                                .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading).padding(.horizontal, 10)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
+                        AltOption(label: p.nome) { assign(p.id) }
                     }
                     if risultati.isEmpty && testo.isEmpty {
                         Text("Scrivi per cercare nel ricettario, o descrivi un piatto al volo.")
-                            .font(AppFont.text(13)).foregroundStyle(palette.textSecondary).padding(4)
+                            .appText(13).foregroundStyle(palette.textSecondary).padding(4)
                     }
                     if !testo.isEmpty && !esatto {
-                        Button { createAndAssign(testo) } label: {
-                            Label("Usa “\(testo)” così com'è", systemImage: "plus")
-                                .font(AppFont.text(14, .semibold)).foregroundStyle(palette.biro)
-                                .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading).padding(.horizontal, 10)
+                        AltOption(label: "Usa “\(testo)” così com'è", tone: .accent) {
+                            createAndAssign(testo)
                         }
-                        .buttonStyle(.plain)
                     }
                     if piatto != nil {
-                        Button { assign(nil) } label: {
-                            Label("Rimuovi piatto da questo pasto", systemImage: "trash")
-                                .font(AppFont.text(14, .semibold)).foregroundStyle(palette.pomodoro)
-                                .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading).padding(.horizontal, 10)
+                        AltOption(label: "Rimuovi piatto da questo pasto", tone: .danger) {
+                            assign(nil)
                         }
-                        .buttonStyle(.plain)
                     }
                 }
             }
-            .frame(maxHeight: 224)
+            .frame(maxHeight: 288)
             .scrollBounceBehavior(.basedOnSize)
         }
         .padding(10)

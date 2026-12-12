@@ -109,10 +109,10 @@ struct ShoppingListRow: View {
 
     private var titleLine: some View {
         let nameText = Text(name)
-            .font(AppFont.text(19, .semibold, relativeTo: .title3))
+            .appText(19, .semibold, relativeTo: .title3)
             .foregroundStyle(checked ? palette.inchiostro70 : palette.textBody)
         let qtyText = Text(qty.map { $0.isEmpty ? "" : " · \($0)" } ?? "")
-            .font(AppFont.text(16, .medium))
+            .appText(16, .medium)
             .foregroundStyle(palette.inchiostro70)
             .monospacedDigit()
         let text = Text("\(nameText)\(qtyText)")
@@ -120,14 +120,14 @@ struct ShoppingListRow: View {
             text.tracking(-0.19)
             if substituted {
                 Text("sostituito")
-                    .font(AppFont.text(11, .medium, relativeTo: .caption2))
+                    .appText(11, .medium, relativeTo: .caption2)
                     .foregroundStyle(.white)
                     .padding(.vertical, 2).padding(.horizontal, 8)
                     .background(palette.biroPieno, in: Capsule())
             }
             if missing && !checked {
                 Text("manca")
-                    .font(AppFont.text(11, .semibold, relativeTo: .caption2))
+                    .appText(11, .semibold, relativeTo: .caption2)
                     .foregroundStyle(palette.pomodoro)
                     .padding(.vertical, 1).padding(.horizontal, 8)
                     .overlay(Capsule().strokeBorder(palette.pomodoro))
@@ -162,8 +162,8 @@ struct ShoppingProgress: View {
                 }
             }
             .frame(height: 6)
-            let fatti = Text("\(done)").font(AppFont.text(13, .bold)).foregroundStyle(palette.textBody)
-            let totale = Text(" di \(total)").font(AppFont.text(13)).foregroundStyle(palette.inchiostro70)
+            let fatti = Text("\(done)").appText(13, .bold).foregroundStyle(palette.textBody)
+            let totale = Text(" di \(total)").appText(13).foregroundStyle(palette.inchiostro70)
             Text("\(fatti)\(totale)").monospacedDigit()
         }
         .accessibilityElement(children: .ignore)

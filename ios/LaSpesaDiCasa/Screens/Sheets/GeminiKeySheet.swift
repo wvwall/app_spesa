@@ -16,12 +16,12 @@ struct GeminiKeySheet: View {
                             intro: "Aggiungi la tua chiave Google Gemini. Puoi continuare a usare l’app anche senza.")
                 if let url = URL(string: "https://aistudio.google.com/app/apikey") {
                     Link("Crea una chiave Gemini ↗\u{FE0E}", destination: url)
-                        .font(AppFont.text(13.5, .bold))
+                        .appText(13.5, .bold)
                         .foregroundStyle(palette.biro)
                 }
-                Text("Chiave API").font(AppFont.text(13, .bold)).foregroundStyle(palette.textBody)
+                Text("Chiave API").appText(13, .bold).foregroundStyle(palette.textBody)
                 SecureField("Incolla la chiave qui", text: $apiKey)
-                    .font(AppFont.text(14))
+                    .appText(14)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .textContentType(.password)
@@ -33,7 +33,7 @@ struct GeminiKeySheet: View {
                     .onSubmit(save)
                 if let errore { StatusText(text: errore, kind: .error) }
                 Text("La chiave resta su questo dispositivo, nel portachiavi, e viene usata solo per collegarsi a Gemini.")
-                    .font(AppFont.text(12.5)).foregroundStyle(palette.textSecondary)
+                    .appText(12.5).foregroundStyle(palette.textSecondary)
                 Button("Salva e continua", action: save)
                     .buttonStyle(.paper)
                     .disabled(apiKey.trimmingCharacters(in: .whitespaces).isEmpty)

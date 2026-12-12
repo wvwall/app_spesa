@@ -47,27 +47,27 @@ struct DishDetailView: View {
                     Text(p.porzioni == 1 ? "1 porzione" : "\(p.porzioni) porzioni")
                     if p.origine == .ai { AIBadge() }
                 }
-                .font(AppFont.text(13)).foregroundStyle(palette.textSecondary)
+                .appText(13).foregroundStyle(palette.textSecondary)
 
                 if let a = p.allergieVerificate, !a.isEmpty {
                     Label("verificato: senza \(a.joined(separator: ", "))", systemImage: "checkmark.shield")
                         .labelStyle(TightLabelStyle())
-                        .font(AppFont.text(12.5)).foregroundStyle(palette.basilico)
+                        .appText(12.5).foregroundStyle(palette.basilico)
                 }
 
                 SectionLabel("Ingredienti").padding(.top, 14)
                 if righe.isEmpty {
                     Text("Nessun ingrediente. Tocca Modifica per aggiungerli.")
-                        .font(AppFont.text(14)).foregroundStyle(palette.textSecondary)
+                        .appText(14).foregroundStyle(palette.textSecondary)
                 } else {
                     VStack(spacing: 0) {
                         ForEach(Array(righe.enumerated()), id: \.element.id) { i, r in
                             if i > 0 { Rectangle().fill(palette.borderQuiet).frame(height: 1).padding(.leading, 14) }
                             HStack {
-                                Text(r.nome).font(AppFont.text(15, .medium)).foregroundStyle(palette.textBody)
+                                Text(r.nome).appText(15, .medium).foregroundStyle(palette.textBody)
                                 Spacer()
                                 Text(formatQuantita(r.quantita, r.unita))
-                                    .font(AppFont.text(14)).foregroundStyle(palette.textSecondary).monospacedDigit()
+                                    .appText(14).foregroundStyle(palette.textSecondary).monospacedDigit()
                             }
                             .padding(.horizontal, 14).frame(minHeight: 44)
                         }
@@ -78,14 +78,14 @@ struct DishDetailView: View {
 
                 SectionLabel("Procedimento").padding(.top, 14)
                 if passi.isEmpty {
-                    Text("Nessun procedimento scritto.").font(AppFont.text(14)).foregroundStyle(palette.textSecondary)
+                    Text("Nessun procedimento scritto.").appText(14).foregroundStyle(palette.textSecondary)
                 } else {
                     VStack(alignment: .leading, spacing: 10) {
                         ForEach(Array(passi.enumerated()), id: \.offset) { i, passo in
                             HStack(alignment: .firstTextBaseline, spacing: 10) {
                                 Text("\(i + 1)").font(AppFont.display(16)).foregroundStyle(palette.biro)
                                     .frame(width: 20, alignment: .trailing)
-                                Text(passo).font(AppFont.text(15)).foregroundStyle(palette.textBody)
+                                Text(passo).appText(15).foregroundStyle(palette.textBody)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }
@@ -103,7 +103,7 @@ struct DishDetailView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 Button { Store(context: context).toggleFavorite(p) } label: {
                     Image(systemName: p.preferito ? "star.fill" : "star")
-                        .foregroundStyle(p.preferito ? palette.evidenziatoreBordo : palette.textBody)
+                        .foregroundStyle(p.preferito ? palette.biro : palette.textBody)
                 }
                 .accessibilityLabel(p.preferito ? "Togli dai preferiti" : "Aggiungi ai preferiti")
                 .sensoryFeedback(.selection, trigger: p.preferito)
@@ -162,9 +162,9 @@ struct DishEditor: View {
                 SheetHeader(title: piatto == nil ? "Nuovo piatto" : "Modifica piatto")
                 PaperField(placeholder: "Nome del piatto", text: $nome, weight: .semibold)
                 HStack {
-                    Text("Porzioni").font(AppFont.text(15)).foregroundStyle(palette.textBody)
+                    Text("Porzioni").appText(15).foregroundStyle(palette.textBody)
                     Spacer()
-                    Text("\(porzioni)").font(AppFont.text(15, .bold)).foregroundStyle(palette.biro).monospacedDigit()
+                    Text("\(porzioni)").appText(15, .bold).foregroundStyle(palette.biro).monospacedDigit()
                     Stepper("Porzioni", value: $porzioni, in: 1...20).labelsHidden()
                 }
                 .padding(.vertical, 4)
@@ -172,16 +172,14 @@ struct DishEditor: View {
                 SectionLabel("Ingredienti").padding(.top, 8)
                 ForEach($righe) { $r in
                     HStack(spacing: 8) {
-                        Text(r.nome).font(AppFont.text(14, .semibold)).foregroundStyle(palette.textBody)
+                        Text(r.nome).appText(14, .semibold).foregroundStyle(palette.textBody)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         PaperField(placeholder: "1", text: $r.quantita, fontSize: 14, keyboard: .decimalPad, alignment: .trailing)
                             .frame(width: 56)
                         PaperField(placeholder: "unità", text: $r.unita, fontSize: 14, autocapitalization: .never)
                             .frame(width: 84)
-                        Button { righe.removeAll { $0.id == r.id } } label: {
-                            Image(systemName: "minus.circle.fill").font(.system(size: 18)).foregroundStyle(palette.pomodoro)
-                        }
-                        .buttonStyle(.plain)
+                        Button { righe.removeAll { $0.id == r.id } } label: { Image(systemName: "minus") }
+                        .buttonStyle(.paperIcon(.danger))
                         .accessibilityLabel("Togli \(r.nome)")
                     }
                 }
@@ -189,20 +187,20 @@ struct DishEditor: View {
                     PaperField(placeholder: "Aggiungi un ingrediente…", text: $nuovoIngrediente, fontSize: 14,
                                autocapitalization: .sentences) { aggiungi() }
                     Button("Aggiungi", action: aggiungi)
-                        .buttonStyle(.paper(.ghost, fullWidth: false, fontSize: 14, vertical: 10, horizontal: 14))
+                        .buttonStyle(.paperCompact(.ghost))
                         .disabled(nuovoIngrediente.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
 
                 SectionLabel("Procedimento").padding(.top, 8)
                 ZStack(alignment: .topLeading) {
                     TextEditor(text: $procedimento)
-                        .font(AppFont.text(15))
+                        .appText(15)
                         .scrollContentBackground(.hidden)
                         .padding(8)
                         .frame(minHeight: 140)
                     if procedimento.isEmpty {
                         Text("Un passo per riga")
-                            .font(AppFont.text(15)).foregroundStyle(palette.textSecondary.opacity(0.7))
+                            .appText(15).foregroundStyle(palette.textSecondary.opacity(0.7))
                             .padding(.horizontal, 13).padding(.vertical, 16).allowsHitTesting(false)
                     }
                 }
@@ -292,7 +290,7 @@ struct UseInMealSheet: View {
                     SheetHeader(title: "Usa in un pasto", intro: piatto.nome)
                     CycleNavigator(onPrecedente: { offset -= 1 }, onOggi: { offset = 0 }, onSuccessivo: { offset += 1 })
                 }
-                Text(CycleCalendar.formatCycleLabel(inizio)).font(AppFont.text(13)).foregroundStyle(palette.textSecondary)
+                Text(CycleCalendar.formatCycleLabel(inizio)).appText(13).foregroundStyle(palette.textSecondary)
                 ForEach(CycleCalendar.cycleDays(inizio), id: \.self) { giorno in
                     let iso = CycleCalendar.toIsoDate(giorno)
                     let delGiorno = slots.filter { $0.data == iso }.sorted { $0.pasto == .pranzo && $1.pasto == .cena }
@@ -306,10 +304,10 @@ struct UseInMealSheet: View {
                                 HStack(spacing: 10) {
                                     Label(slot.pasto.etichetta, systemImage: slot.pasto == .cena ? "moon" : "sun.max")
                                         .labelStyle(TightLabelStyle())
-                                        .font(AppFont.text(12)).foregroundStyle(palette.textSecondary)
+                                        .appText(12).foregroundStyle(palette.textSecondary)
                                         .frame(width: 70, alignment: .leading)
                                     Text(nomeDi(slot) ?? "libero")
-                                        .font(AppFont.text(15, nomeDi(slot) == nil ? .regular : .medium))
+                                        .appText(15, nomeDi(slot) == nil ? .regular : .medium)
                                         .foregroundStyle(nomeDi(slot) == nil ? palette.textSecondary : palette.textBody)
                                         .lineLimit(1)
                                     Spacer()

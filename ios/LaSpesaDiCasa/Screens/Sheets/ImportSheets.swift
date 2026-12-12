@@ -13,14 +13,14 @@ struct ImportInput: View {
         VStack(alignment: .leading, spacing: 8) {
             ZStack(alignment: .topLeading) {
                 TextEditor(text: $text)
-                    .font(AppFont.text(14))
+                    .appText(14)
                     .foregroundStyle(palette.textBody)
                     .scrollContentBackground(.hidden)
                     .padding(8)
                     .frame(minHeight: 160)
                 if text.isEmpty {
                     Text(placeholder)
-                        .font(AppFont.text(14))
+                        .appText(14)
                         .foregroundStyle(palette.textSecondary.opacity(0.7))
                         .padding(.horizontal, 13).padding(.vertical, 16)
                         .allowsHitTesting(false)
@@ -29,23 +29,16 @@ struct ImportInput: View {
             .background(palette.surfaceCard, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(palette.borderQuiet))
 
-            HStack(spacing: 12) {
-                Button { pickingFile = true } label: {
-                    Label("Carica un file di testo", systemImage: "doc.text")
-                        .font(AppFont.text(14, .semibold)).frame(minHeight: 44)
-                }
-                .foregroundStyle(palette.biro)
+            HStack(spacing: 8) {
+                Button("Carica un file di testo") { pickingFile = true }
                 if !text.isEmpty {
-                    Button { text = "" } label: {
-                        Label("Svuota", systemImage: "xmark").font(AppFont.text(12)).frame(minHeight: 44)
-                    }
-                    .foregroundStyle(palette.textSecondary)
+                    Button("Svuota") { text = "" }
                 }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.paperCompact(.ghost))
             if let erroreFile { StatusText(text: erroreFile, kind: .error) }
             Text("Puoi incollare anche l’intero testo: userò solo le righe che servono a questa pagina.")
-                .font(AppFont.text(12.5)).foregroundStyle(palette.textSecondary)
+                .appText(12.5).foregroundStyle(palette.textSecondary)
         }
         .fileImporter(isPresented: $pickingFile, allowedContentTypes: [.plainText, UTType(filenameExtension: "md") ?? .plainText]) { result in
             do {
@@ -68,11 +61,8 @@ private struct IncludeToggle: View {
     var body: some View {
         Button { included.toggle() } label: {
             Image(systemName: included ? "checkmark" : "arrow.counterclockwise")
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(included ? palette.basilico : palette.pomodoro)
-                .frame(width: 32, height: 44)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.paperIcon(included ? .positive : .danger))
         .accessibilityLabel(included ? "Escludi" : "Includi")
     }
 }
@@ -82,11 +72,17 @@ private struct CheckBox: View {
     @Binding var on: Bool
     var label: String
     var body: some View {
+        // The Quaderno check box (as in the shopping row): 24pt, radius-check, biro tick when on.
         Button { on.toggle() } label: {
-            Image(systemName: on ? "checkmark.square.fill" : "square")
-                .font(.system(size: 20))
-                .foregroundStyle(on ? palette.biro : palette.textSecondary)
-                .frame(width: 32, height: 44)
+            RoundedRectangle(cornerRadius: Metrics.radiusCheck, style: .continuous)
+                .strokeBorder(on ? palette.biro : palette.inchiostro70, lineWidth: 2)
+                .background(palette.surfaceCard, in: RoundedRectangle(cornerRadius: Metrics.radiusCheck, style: .continuous))
+                .frame(width: 24, height: 24)
+                .overlay {
+                    if on { Image(systemName: "checkmark").font(.system(size: 14, weight: .bold)).foregroundStyle(palette.biro) }
+                }
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -139,14 +135,14 @@ struct MealImportSheet: View {
     @ViewBuilder private var review: some View {
         let tutti = (righe ?? []).allSatisfy(\.includi)
         HStack {
-            Text("\(incluse) pasti da importare").font(AppFont.text(16, .bold)).foregroundStyle(palette.textBody)
+            Text("\(incluse) pasti da importare").appText(16, .bold).foregroundStyle(palette.textBody)
             Spacer()
             Button(tutti ? "Deseleziona tutti" : "Seleziona tutti") {
                 guard var r = righe else { return }
                 for i in r.indices { r[i].includi = !tutti }
                 righe = r
             }
-            .font(AppFont.text(12, .semibold)).foregroundStyle(palette.biro)
+            .buttonStyle(.paperCompact(.ghost))
         }
         if !senzaSlot.isEmpty {
             StatusText(text: senzaSlot.count == 1
@@ -171,7 +167,7 @@ struct MealImportSheet: View {
         }
         if let errore { StatusText(text: errore, kind: .error) }
         Button("Salva \(incluse) pasti", action: conferma).buttonStyle(.paper).disabled(incluse == 0)
-        Button { righe = nil } label: { Label("Indietro", systemImage: "arrow.left") }.buttonStyle(.paperGhost)
+        Button("Indietro") { righe = nil }.buttonStyle(.paperGhost)
     }
 
     private func analizza() {
@@ -247,14 +243,14 @@ struct ShoppingImportSheet: View {
     @ViewBuilder private var review: some View {
         let tutti = (righe ?? []).allSatisfy(\.includi)
         HStack {
-            Text("\(incluse) articoli da importare").font(AppFont.text(16, .bold)).foregroundStyle(palette.textBody)
+            Text("\(incluse) articoli da importare").appText(16, .bold).foregroundStyle(palette.textBody)
             Spacer()
             Button(tutti ? "Deseleziona tutti" : "Seleziona tutti") {
                 guard var r = righe else { return }
                 for i in r.indices { r[i].includi = !tutti }
                 righe = r
             }
-            .font(AppFont.text(12, .semibold)).foregroundStyle(palette.biro)
+            .buttonStyle(.paperCompact(.ghost))
         }
         if ignorate > 0 {
             StatusText(text: ignorate == 1
@@ -280,7 +276,7 @@ struct ShoppingImportSheet: View {
                                     Spacer(minLength: 4)
                                     Image(systemName: "chevron.up.chevron.down").imageScale(.small)
                                 }
-                                .font(AppFont.text(14))
+                                .appText(14)
                                 .foregroundStyle(palette.textBody)
                                 .padding(.horizontal, 10).padding(.vertical, 11)
                                 .background(palette.surfaceCard, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
@@ -294,7 +290,7 @@ struct ShoppingImportSheet: View {
                                    fontSize: 14)
                         if !riga.draft.riconosciuto {
                             Text("Da controllare: reparto non riconosciuto.")
-                                .font(AppFont.text(11.5)).foregroundStyle(palette.pomodoro)
+                                .appText(11.5).foregroundStyle(palette.pomodoro)
                         }
                     }
                     IncludeToggle(included: $riga.includi)
@@ -306,7 +302,7 @@ struct ShoppingImportSheet: View {
         }
         if let errore { StatusText(text: errore, kind: .error) }
         Button("Salva \(incluse) articoli", action: conferma).buttonStyle(.paper).disabled(incluse == 0)
-        Button { righe = nil } label: { Label("Indietro", systemImage: "arrow.left") }.buttonStyle(.paperGhost)
+        Button("Indietro") { righe = nil }.buttonStyle(.paperGhost)
     }
 
     private func analizza() {

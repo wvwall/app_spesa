@@ -6,8 +6,11 @@ enum Tema: String, Codable, CaseIterable, Sendable {
     case sistema, chiaro, scuro, stitch
 }
 
-/// Port of `src/styles/tokens.css`: "biro + evidenziatore" notebook palette. Each theme is a
-/// full set of semantic colors; `.sempreChiaro` (the shopping aisle) always uses `.chiaro`.
+/// Port of `src/styles/tokens.css`: Quaderno, the Cartoleria dialect of La spesa di casa
+/// (design system «Quaderno» v2). Paper, card, ink and muted ink are the family neutrals shared
+/// with Retino; the biro is every action, light biro what you chose, the highlighter only what
+/// is still to do. Each theme is a full set of semantic colors; `.sempreChiaro` (the shopping
+/// aisle) always uses `.chiaro`.
 struct Palette: Equatable, Sendable {
     var tema: Tema
     var surfacePage: Color
@@ -18,12 +21,11 @@ struct Palette: Equatable, Sendable {
     var biroChiaro: Color
     var biroPieno: Color
     var onBiro: Color
+    /// Highlighter: only what is still to do. Never a selection, a favorite or "today".
     var evidenziatore: Color
-    var evidenziatoreBordo: Color
     var onEvidenziatore: Color
-    /// Highlighter stroke under titles (softer in dark) and faint wash for selected cards.
+    /// Highlighter stroke under handwritten titles (softer in dark).
     var evidenziatoreTratto: Color
-    var evidenziatoreVelo: Color
     var basilico: Color
     var pomodoro: Color
     var pomodoroChiaro: Color
@@ -36,58 +38,69 @@ struct Palette: Equatable, Sendable {
 
     var colorScheme: ColorScheme { tema == .scuro ? .dark : .light }
 
+    // Cartoleria role names, for new code: the same meaning in every app of the family.
+    var paper: Color { surfacePage }
+    var card: Color { surfaceCard }
+    var ink: Color { textBody }
+    var inkMuted: Color { textSecondary }
+    var action: Color { biroPieno }
+    var onAction: Color { onBiro }
+    var highlight: Color { evidenziatore }
+    var onHighlight: Color { onEvidenziatore }
+    var selected: Color { biroChiaro }
+    var line: Color { borderQuiet }
+    var danger: Color { pomodoro }
+    var positive: Color { basilico }
+
     static let chiaro = Palette(
         tema: .chiaro,
-        surfacePage: Color(hex: 0xF5F2EA),
+        surfacePage: Color(hex: 0xF2F0EB),
         surfaceCard: Color(hex: 0xFFFDF8),
-        textBody: Color(hex: 0x22252B),
-        textSecondary: Color(hex: 0x5B5F66),
+        textBody: Color(hex: 0x1B1A33),
+        textSecondary: Color(hex: 0x5B5873),
         biro: Color(hex: 0x22328C),
         biroChiaro: Color(hex: 0xE9EBF8),
         biroPieno: Color(hex: 0x22328C),
         onBiro: .white,
         evidenziatore: Color(hex: 0xFFF0A3),
-        evidenziatoreBordo: Color(hex: 0xE0C84F),
         onEvidenziatore: Color(hex: 0x22328C),
         evidenziatoreTratto: Color(hex: 0xFFF0A3),
-        evidenziatoreVelo: Color(hex: 0xFFFBE0),
         basilico: Color(hex: 0x39724A),
         pomodoro: Color(hex: 0xBE3F27),
-        pomodoroChiaro: Color(hex: 0xF7E5E0),
+        pomodoroChiaro: Color(hex: 0xFBEFEB),
         borderQuiet: Color(hex: 0xDFE4EE),
         gridLine: Color(hex: 0xDFE4EE),
         quadretto: Color(hex: 0xDFE4EE),
-        inchiostro70: Color(hex: 0x5B5F66),
-        scrim: Color(red: 35 / 255, green: 38 / 255, blue: 30 / 255).opacity(0.35)
+        inchiostro70: Color(hex: 0x5B5873),
+        scrim: Color(hex: 0x1B1A33, opacity: 0.35)
     )
 
-    /// "Quaderno di notte": blue-black page, grid in the biro's own blue, fluorescent highlighter.
+    /// "Quaderno di notte": the family's blue-violet night, grid in the biro's own blue, fluorescent highlighter.
     static let scuro = Palette(
         tema: .scuro,
-        surfacePage: Color(hex: 0x14171F),
-        surfaceCard: Color(hex: 0x1C2130),
-        textBody: Color(hex: 0xE8EAF0),
-        textSecondary: Color(hex: 0xA3A9B8),
+        surfacePage: Color(hex: 0x11101C),
+        surfaceCard: Color(hex: 0x1B1A33),
+        textBody: Color(hex: 0xF2F0EB),
+        textSecondary: Color(hex: 0xA6A3D1),
         biro: Color(hex: 0x9DB1F7),
         biroChiaro: Color(hex: 0x9DB1F7).opacity(0.14),
         biroPieno: Color(hex: 0x2F45AD),
         onBiro: .white,
         evidenziatore: Color(hex: 0xF2DC6B),
-        evidenziatoreBordo: Color(hex: 0xF2DC6B),
-        onEvidenziatore: Color(hex: 0x1B1D14),
+        onEvidenziatore: Color(hex: 0x1B1A33),
         evidenziatoreTratto: Color(hex: 0xF2DC6B).opacity(0.3),
-        evidenziatoreVelo: Color(hex: 0xF2DC6B).opacity(0.1),
         basilico: Color(hex: 0x7CC493),
         pomodoro: Color(hex: 0xF08A74),
         pomodoroChiaro: Color(hex: 0xF08A74).opacity(0.14),
-        borderQuiet: Color(hex: 0x2B3142),
+        borderQuiet: Color(hex: 0x3A3766),
         gridLine: Color(hex: 0x9DB1F7).opacity(0.07),
         quadretto: Color(hex: 0xDFE4EE),
-        inchiostro70: Color(hex: 0x5B5F66),
-        scrim: Color(red: 5 / 255, green: 7 / 255, blue: 12 / 255).opacity(0.6)
+        inchiostro70: Color(hex: 0x5B5873),
+        scrim: Color(hex: 0x05050C, opacity: 0.6)
     )
 
-    /// The notebook decorated with Stitch stickers: sky-blue paper, his blue for actions, ear-pink highlighter.
+    /// The notebook decorated with Stitch stickers: sky-blue paper, his blue for actions, ear-pink
+    /// highlighter. Outside the Cartoleria family: it does not use the family neutrals.
     static let stitch = Palette(
         tema: .stitch,
         surfacePage: Color(hex: 0xEEF5F9),
@@ -99,18 +112,16 @@ struct Palette: Equatable, Sendable {
         biroPieno: Color(hex: 0x2A63A3),
         onBiro: .white,
         evidenziatore: Color(hex: 0xFFD3E6),
-        evidenziatoreBordo: Color(hex: 0xE79AC0),
         onEvidenziatore: Color(hex: 0x7A2A55),
         evidenziatoreTratto: Color(hex: 0xFFD3E6),
-        evidenziatoreVelo: Color(hex: 0xFFF3F8),
         basilico: Color(hex: 0x39724A),
         pomodoro: Color(hex: 0xBE3F27),
-        pomodoroChiaro: Color(hex: 0xF7E5E0),
+        pomodoroChiaro: Color(hex: 0xFBEFEB),
         borderQuiet: Color(hex: 0xD6E3EE),
         gridLine: Color(hex: 0x3277B9).opacity(0.1),
         quadretto: Color(hex: 0xDFE4EE),
-        inchiostro70: Color(hex: 0x5B5F66),
-        scrim: Color(red: 35 / 255, green: 38 / 255, blue: 30 / 255).opacity(0.35)
+        inchiostro70: Color(hex: 0x5B5873),
+        scrim: Color(hex: 0x1B1A33, opacity: 0.35)
     )
 
     /// `sistema` resolves to light or dark following the device appearance.
@@ -124,16 +135,19 @@ struct Palette: Equatable, Sendable {
     }
 }
 
-/// Spacing, shape and motion tokens from tokens.css.
+/// Spacing (the family's 4pt scale), shape and motion tokens from tokens.css.
 enum Metrics {
-    static let sp1: CGFloat = 4
-    static let sp2: CGFloat = 8
-    static let sp3: CGFloat = 12
-    static let sp4: CGFloat = 16
-    static let sp5: CGFloat = 20
-    static let sp6: CGFloat = 24
+    static let space1: CGFloat = 4
+    static let space2: CGFloat = 8
+    static let space3: CGFloat = 12
+    static let space4: CGFloat = 16
+    static let space5: CGFloat = 20
+    static let space6: CGFloat = 24
+    static let space8: CGFloat = 32
     static let quadretto: CGFloat = 20
+    static let radiusCheck: CGFloat = 5
     static let radiusChip: CGFloat = 8
+    static let radiusRiga: CGFloat = 12
     static let radiusCard: CGFloat = 14
     static let radiusSheet: CGFloat = 20
     static let touchMin: CGFloat = 44

@@ -133,7 +133,7 @@ struct TodayWidgetView: View {
                 .foregroundStyle(palette.biro)
                 .lineLimit(1)
             if entry.pranzo == nil && entry.cena == nil {
-                Text("Nessun pasto oggi").font(AppFont.text(13)).foregroundStyle(palette.textSecondary)
+                Text("Nessun pasto oggi").appText(13).foregroundStyle(palette.textSecondary)
             }
             mealLine(.pranzo, entry.pranzo, compact: false)
             mealLine(.cena, entry.cena, compact: false)
@@ -149,9 +149,9 @@ struct TodayWidgetView: View {
             } else {
                 VStack(alignment: .leading, spacing: 1) {
                     Label(pasto.etichetta, systemImage: pasto == .cena ? "moon" : "sun.max")
-                        .font(AppFont.text(11)).foregroundStyle(palette.textSecondary)
+                        .appText(11).foregroundStyle(palette.textSecondary)
                     Text(meal.nome ?? "da scegliere")
-                        .font(AppFont.text(14, meal.nome == nil ? .medium : .semibold))
+                        .appText(14, meal.nome == nil ? .medium : .semibold)
                         .foregroundStyle(meal.nome == nil ? palette.textSecondary : palette.textBody)
                         .lineLimit(2)
                 }
@@ -161,10 +161,10 @@ struct TodayWidgetView: View {
 
     private var listSummary: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Lista").font(AppFont.text(11, .bold)).textCase(.uppercase).tracking(1.3)
+            Text("Lista").appText(11, .bold).textCase(.uppercase).tracking(1.3)
                 .foregroundStyle(palette.textSecondary)
             if entry.listaTotale == 0 {
-                Text("Nessuna lista").font(AppFont.text(13)).foregroundStyle(palette.textSecondary)
+                Text("Nessuna lista").appText(13).foregroundStyle(palette.textSecondary)
             } else {
                 Text("\(entry.listaFatti) di \(entry.listaTotale)")
                     .font(AppFont.display(24)).foregroundStyle(palette.textBody).monospacedDigit()

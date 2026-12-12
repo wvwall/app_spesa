@@ -43,9 +43,9 @@ private struct LockScreenView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 Label(attributes.storeName, systemImage: "cart")
-                    .font(AppFont.text(15, .bold)).foregroundStyle(palette.textBody)
+                    .appText(15, .bold).foregroundStyle(palette.textBody)
                 Text("\(state.done) di \(state.total)")
-                    .font(AppFont.text(13, .bold)).monospacedDigit().foregroundStyle(palette.textSecondary)
+                    .appText(13, .bold).monospacedDigit().foregroundStyle(palette.textSecondary)
                 Spacer()
                 if state.pages > 1 { pager(palette) }
             }
@@ -73,15 +73,15 @@ private struct LockScreenView: View {
                     .font(.system(size: 20, weight: .regular))
                     .foregroundStyle(item.missing ? palette.pomodoro : palette.biro)
                 Text(item.nome)
-                    .font(AppFont.text(15, .semibold))
+                    .appText(15, .semibold)
                     .foregroundStyle(palette.textBody)
                     .lineLimit(1)
                 if item.missing {
-                    Text("mancante").font(AppFont.text(11)).foregroundStyle(palette.pomodoro)
+                    Text("mancante").appText(11).foregroundStyle(palette.pomodoro)
                 }
                 Spacer(minLength: 4)
                 Text(item.quantita)
-                    .font(AppFont.text(13)).monospacedDigit()
+                    .appText(13).monospacedDigit()
                     .foregroundStyle(palette.textSecondary)
                     .lineLimit(1)
             }
@@ -100,7 +100,7 @@ private struct LockScreenView: View {
             .disabled(state.page == 0)
             .accessibilityLabel("Pagina precedente")
             Text("\(state.page + 1)/\(state.pages)")
-                .font(AppFont.text(12, .bold)).monospacedDigit()
+                .appText(12, .bold).monospacedDigit()
                 .foregroundStyle(palette.textSecondary)
             Button(intent: TurnShoppingPageIntent(delta: 1)) {
                 Image(systemName: "chevron.right").frame(width: 28, height: 24).contentShape(Rectangle())
@@ -125,16 +125,16 @@ private struct NextItem: View {
         if let next = state.nextItem {
             VStack(alignment: .leading, spacing: 1) {
                 Text(state.nextDepartment.map { "Prossimo · \($0)" } ?? "Prossimo")
-                    .font(AppFont.text(11)).textCase(.uppercase).tracking(1).foregroundStyle(secondary)
-                Text(next).font(AppFont.text(16, .semibold)).foregroundStyle(primary).lineLimit(1)
+                    .appText(11).textCase(.uppercase).tracking(1).foregroundStyle(secondary)
+                Text(next).appText(16, .semibold).foregroundStyle(primary).lineLimit(1)
             }
         } else {
             Label("Tutto nel carrello", systemImage: "checkmark.circle.fill")
-                .font(AppFont.text(15, .semibold)).foregroundStyle(palette.basilico)
+                .appText(15, .semibold).foregroundStyle(palette.basilico)
         }
         if state.missing > 0 {
             Text(state.missing == 1 ? "1 mancante" : "\(state.missing) mancanti")
-                .font(AppFont.text(12)).foregroundStyle(palette.pomodoro)
+                .appText(12).foregroundStyle(palette.pomodoro)
         }
         }
     }
