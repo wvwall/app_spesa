@@ -49,26 +49,26 @@ L'oggetto reale che questa app sostituisce è **il foglietto a quadretti scritto
 
 ### 4.1 Colori
 
-Palette "biro + evidenziatore" (novembre 2026): un solo blu per tutte le azioni, in pianificazione e in corsia; il giallo evidenziatore segna ciò che è selezionato o attuale, mai un'azione.
+Quaderno v2 (dicembre 2026): lo stile dell'app è **Quaderno**, un dialetto della famiglia **Cartoleria** che condivide con Retino (l'app Patrimonio). I riferimenti completi sono i design system [Cartoleria](https://claude.ai/artifact/XepTwmHCxmWUag2SumHCBP) e [Quaderno](https://claude.ai/artifact/3pzVmDTHs59g1rStiWqnpB); la cartella `design-system/` è la versione di luglio, superata. Un solo blu per tutte le azioni, in pianificazione e in corsia; biro chiara per ciò che hai scelto; il giallo evidenziatore segna solo ciò che c'è ancora da fare (e il tratto sotto i titoli di pagina), mai una selezione o "Oggi".
 
 | Token | Hex | Uso |
 |-------|-----|-----|
-| `carta` | `#F5F2EA` | Sfondo pagina (tempo 1) |
+| `carta` | `#F2F0EB` | Sfondo pagina (tempo 1). Neutro di famiglia |
 | `quadretto` | `#DFE4EE` | Griglia di sfondo (grigio-azzurro, famiglia dell'inchiostro), bordi quieti, divisori |
-| `inchiostro` | `#22252B` | Testo primario |
-| `inchiostro-70` | `#5B5F66` | Testo secondario, label |
-| `biro` | `#22328C` | Interattivi: link, bottoni, focus, spunta e tratto in corsia — blu inchiostro da stilografica (9.8:1 su carta, 11:1 con testo bianco) |
-| `biro-chiaro` | `#E9EBF8` | Fondo tenue delle azioni secondarie (modifica), badge AI |
-| `evidenziatore` | `#FFF0A3` | Selezionato/attuale: tab attiva, chip scelte, "Oggi" (testo biro 6.3:1) |
+| `inchiostro` | `#1B1A33` | Testo primario (14.8:1 su carta). Neutro di famiglia |
+| `inchiostro-70` | `#5B5873` | Testo secondario, label (6:1 su carta). Neutro di famiglia |
+| `biro` | `#22328C` | Interattivi: link, bottoni, focus, spunta e tratto in corsia, "Oggi" — blu inchiostro da stilografica (9.7:1 su carta, 11:1 con testo bianco) |
+| `biro-chiaro` | `#E9EBF8` | Ciò che hai scelto: tab attiva, chip scelte, filtri; badge AI (testo biro 9.3:1) |
+| `evidenziatore` | `#FFF0A3` | Solo ciò che c'è da fare ("ingredienti da inserire") e il tratto sotto i titoli di pagina (testo biro 9.6:1) |
 | `basilico` | `#39724A` | Check fatto, conferme, badge "in dispensa" |
-| `pomodoro` | `#BE3F27` | "Manca", errori, allergene. Mai decorativo |
-| `lavagna` | `#15181C` | Sfondo dark mode (tempo 1, sera) |
+| `pomodoro` | `#BE3F27` | "Manca", errori, allergene. Mai decorativo; al massimo uno per schermata |
+| `lavagna` | `#11101C` | Sfondo dark mode (tempo 1, sera). Neutro di famiglia |
 
-Le card usano un bianco caldo `#FFFDF8`, come un foglietto appoggiato sul quaderno.
+Le card usano un bianco caldo `#FFFDF8`, come un foglietto appoggiato sul quaderno. Nel codice le stesse cose hanno anche i nomi dei ruoli di famiglia (`--paper`, `--card`, `--ink`, `--action`, `--highlight`, `--selected`, `--line`, `--danger`, `--positive`; in Swift `palette.action` e simili).
 
-**Dark mode** — "quaderno di notte" (pianificazione serale): pagina blu-nera `#14171F` della stessa famiglia dell'inchiostro, quadretti tracciati nel blu della biro al 7%, testo `#E8EAF0`. La biro diventa azzurra `#9DB1F7` per testi e contorni (8.6:1), mentre i bottoni pieni usano un blu inchiostro più profondo `#2F45AD` con testo bianco, per non abbagliare. L'evidenziatore è un giallo fluo vero `#F2DC6B` con testo scuro (12:1), come sulla carta; pomodoro e basilico sono schiariti (`#F08A74`, `#7CC493`) per restare leggibili. Bottom sheet e toast seguono il tema. Il tema predefinito è **Automatico**: segue `prefers-color-scheme` del sistema e cambia al volo quando il telefono passa da chiaro a scuro; Chiaro e Scuro restano scelte forzate in Opzioni. Favicon e apple-touch-icon seguono il tema applicato (variante scura solo col tema scuro): nella variante scura i ruoli sono invertiti, cestino nella biro azzurra `#9DB1F7` e lista evidenziata in giallo `#F2DC6B` con spunte scure `#1B1D14`, su fondo lavagna. La **modalità corsia resta sempre chiara** anche col tema scuro attivo (classe `.sempre-chiaro`): sotto i neon del supermercato il contrasto positivo (scuro su chiaro) è più leggibile — è una scelta funzionale, il design deve dichiararla nell'UI (nessun "bug del tema").
+**Dark mode** — "quaderno di notte" (pianificazione serale): la notte di famiglia, pagina blu-viola `#11101C` e card `#1B1A33`, quadretti tracciati nel blu della biro al 7%, testo `#F2F0EB`, secondario `#A6A3D1`, bordi `#3A3766`. La biro diventa azzurra `#9DB1F7` per testi e contorni (9:1), mentre i bottoni pieni usano un blu inchiostro più profondo `#2F45AD` con testo bianco, per non abbagliare. L'evidenziatore è un giallo fluo vero `#F2DC6B` con testo scuro `#1B1A33` (12.3:1), come sulla carta; pomodoro e basilico sono schiariti (`#F08A74`, `#7CC493`) per restare leggibili. Bottom sheet e toast seguono il tema. Il tema predefinito è **Automatico**: segue `prefers-color-scheme` del sistema e cambia al volo quando il telefono passa da chiaro a scuro; Chiaro e Scuro restano scelte forzate in Opzioni. Favicon e apple-touch-icon seguono il tema applicato (variante scura solo col tema scuro): nella variante scura i ruoli sono invertiti, cestino nella biro azzurra `#9DB1F7` e lista evidenziata in giallo `#F2DC6B` con spunte scure `#1B1D14`, su fondo lavagna. La **modalità corsia resta sempre chiara** anche col tema scuro attivo (classe `.sempre-chiaro`): sotto i neon del supermercato il contrasto positivo (scuro su chiaro) è più leggibile — è una scelta funzionale, il design deve dichiararla nell'UI (nessun "bug del tema").
 
-**Tema Stitch** — il quaderno decorato con gli adesivi di Stitch, colori campionati dalle illustrazioni in `/public/stitch`: carta azzurrina `#EEF5F9` con quadretti nel blu della sua pancia, inchiostro navy `#14213D` (il suo contorno), azioni nel suo blu `#2A63A3` (5.6:1), evidenziatore rosa come l'interno delle orecchie `#FFD3E6` con testo prugna `#7A2A55` (6.9:1), card bianche. Le filigrane stanno piccole nell'angolo sotto la griglia; in Opzioni Stitch è un adesivo fustellato con bordo bianco.
+**Tema Stitch** (fuori dalla famiglia Cartoleria: non usa i neutri di famiglia) — il quaderno decorato con gli adesivi di Stitch, colori campionati dalle illustrazioni in `/public/stitch`: carta azzurrina `#EEF5F9` con quadretti nel blu della sua pancia, inchiostro navy `#14213D` (il suo contorno), azioni nel suo blu `#2A63A3` (5.6:1), evidenziatore rosa come l'interno delle orecchie `#FFD3E6` con testo prugna `#7A2A55` (6.9:1) per ciò che c'è da fare e i titoli, scelte in azzurro `#DCF0F8`, card bianche. Le filigrane stanno piccole nell'angolo sotto la griglia; in Opzioni Stitch è un adesivo fustellato con bordo bianco.
 
 Tutte le coppie testo/sfondo ≥ 4.5:1 (AA); in modalità corsia puntare a ≥ 7:1 (AAA) per il testo delle voci.
 
@@ -77,15 +77,15 @@ Tutte le coppie testo/sfondo ≥ 4.5:1 (AA); in modalità corsia puntare a ≥ 7
 | Ruolo | Font | Note |
 |-------|------|------|
 | Display (titoli, giorni, numeri grandi) | **Bricolage Grotesque** | Carattere, ma da usare con disciplina: pesi 600–800, mai sotto i 20 px |
-| Testo e UI | **Instrument Sans** | 16 px base, line-height 1.5; quantità e numeri con `font-variant-numeric: tabular-nums` |
-| Annotazione manuale | **Caveat** | SOLO per due momenti: la nota personale su una voce ("quella in vetro") e l'etichetta della settimana in copertina. Se compare una terza volta, è troppo |
+| Testo e UI | **Font di sistema** (SF Pro su Apple), il testo di famiglia Cartoleria | 17 px base, line-height 1.5; quantità e numeri con `font-variant-numeric: tabular-nums`. In iOS `appText(_:_:relativeTo:)`, che segue Dynamic Type |
+| Annotazione manuale | **Caveat** | Il titolo di pagina (con il tratto di evidenziatore) e la nota personale su una voce ("quella in vetro"): al massimo due volte per schermata |
 
-Font self-hostati (vincolo PWA offline: nessun CDN). Scala type: 13 / 16 / 18 / 22 / 28 / 36. In **modalità corsia** la base sale: voci lista a 18–20 px.
+Bricolage e Caveat sono self-hostati (vincolo PWA offline: nessun CDN); il testo non scarica nulla. Scala del testo (famiglia, misure di iOS): 12 / 13 / 15 / 17, poi i titoli 18 / 22 / 28 / 36. In **modalità corsia** la base sale: voci lista a 19 px.
 
 ### 4.3 Spaziatura, forma, elevazione
 
-- Griglia di spacing **4 pt**; ritmi verticali multipli del quadretto (20 px) dove la lista incontra la griglia di sfondo.
-- Radius: 8 px (chip, input), 14 px (card, sheet). Niente pill esasperati, niente spigoli vivi ovunque.
+- Griglia di spacing **4 pt**, la scala di famiglia `--space-1`…`--space-8` (4, 8, 12, 16, 20, 24, 32); ritmi verticali multipli del quadretto (20 px) dove la lista incontra la griglia di sfondo.
+- Radius: 5 px (casella), 8 px (chip, input), 12 px (righe di scelta, toast), 14 px (card, bottoni), 20 px (sheet). Pillola solo per tab bar, filtro segmentato e micro-badge: niente bottoni a pillola, né sul web né in iOS (anche il bottone di vetro fluttuante ha il raggio delle card).
 - Elevazione con bordi (`quadretto`) più che con ombre; una sola ombra morbida per gli elementi flottanti (FAB, bottom sheet).
 - Touch target minimo **44×44 px**; in modalità corsia **56 px** di altezza riga.
 
