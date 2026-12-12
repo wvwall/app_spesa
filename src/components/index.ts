@@ -1,8 +1,10 @@
 export { Button } from "./core/Button";
 export { IconButton } from "./core/IconButton";
+export { AddSlot } from "./core/AddSlot";
 export { Chip } from "./core/Chip";
 export { SearchInput } from "./core/SearchInput";
 export { Badge } from "./feedback/Badge";
+export { Marker } from "./feedback/Marker";
 export { Skeleton } from "./feedback/Skeleton";
 export { Toast } from "./feedback/Toast";
 export { ShoppingProgress } from "./shopping/ShoppingProgress";

@@ -1,9 +1,21 @@
+import type { CSSProperties } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { IconButton } from "../core/IconButton";
 
-/** Control for navigating shopping cycles (weeks). Extracted from WeeklyPlanner so both it and
- * ShoppingList use the same navigator. Each page keeps its own offset, while behavior stays
- * consistent. The arrows are IconButtons (soft background) like the other icon actions in the app. */
+const cella: CSSProperties = {
+  display: "grid",
+  placeItems: "center",
+  minWidth: 44,
+  height: "100%",
+  border: 0,
+  background: "none",
+  color: "var(--biro)",
+  font: "inherit",
+  fontFamily: "var(--font-text)",
+  cursor: "pointer",
+};
+
+/** Week selector (Quaderno): one card group, 44px tall, with the previous week, "Oggi" and the
+ * next week separated by line dividers. Used by the week planner and the shopping list. */
 export function CycleNavigator({
   onPrecedente,
   onOggi,
@@ -14,24 +26,39 @@ export function CycleNavigator({
   onSuccessivo: () => void;
 }) {
   return (
-    <div className="flex items-center text-sm">
-      <IconButton size={40} aria-label="Settimana precedente" onClick={onPrecedente}>
-        <ChevronLeft size={22} strokeWidth={2} />
-      </IconButton>
+    <div
+      role="group"
+      aria-label="Settimana"
+      style={{
+        display: "inline-flex",
+        alignItems: "stretch",
+        flex: "none",
+        height: 44,
+        boxSizing: "border-box",
+        border: "1px solid var(--border-quiet)",
+        borderRadius: "var(--radius-riga, 12px)",
+        background: "var(--surface-card)",
+        overflow: "hidden",
+      }}>
+      <button type="button" aria-label="Settimana precedente" onClick={onPrecedente} style={cella}>
+        <ChevronLeft size={20} strokeWidth={2} />
+      </button>
       <button
         type="button"
         onClick={onOggi}
         style={{
-          color: "var(--biro)",
+          ...cella,
+          padding: "0 12px",
+          fontSize: 15,
           fontWeight: 600,
-          minHeight: 44,
-          padding: "0 10px",
+          borderLeft: "1px solid var(--border-quiet)",
+          borderRight: "1px solid var(--border-quiet)",
         }}>
-        oggi
+        Oggi
       </button>
-      <IconButton size={40} aria-label="Settimana successiva" onClick={onSuccessivo}>
-        <ChevronRight size={22} strokeWidth={2} />
-      </IconButton>
+      <button type="button" aria-label="Settimana successiva" onClick={onSuccessivo} style={cella}>
+        <ChevronRight size={20} strokeWidth={2} />
+      </button>
     </div>
   );
 }

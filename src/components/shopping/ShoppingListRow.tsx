@@ -90,7 +90,7 @@ export function ShoppingListRow({ name, qty, note, checked = false, substituted 
         {substituted && (
           <span
             style={{
-              fontSize: 11,
+              fontSize: 12,
               color: "#fff",
               background: "var(--biro-pieno)",
               borderRadius: 99,
@@ -106,7 +106,7 @@ export function ShoppingListRow({ name, qty, note, checked = false, substituted 
         {missing && !checked && (
           <span
             style={{
-              fontSize: 11,
+              fontSize: 12,
               color: "var(--pomodoro)",
               border: "1px solid var(--pomodoro)",
               borderRadius: 99,

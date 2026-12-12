@@ -4,6 +4,7 @@ import { createId } from "../../lib/database";
 import { saveDish, type DishRowDraft } from "../../lib/dishes";
 import type { Dish, DishIngredient, Ingredient } from "../../lib/models";
 import { Button } from "../core/Button";
+import { IconButton } from "../core/IconButton";
 
 const CAMPO = {
   borderColor: "var(--border-quiet)",
@@ -100,13 +101,13 @@ export function DishEditor({ piatto, righeIniziali = [], preselezionati = [], ca
       <div className="flex items-center justify-between">
         <span>Porzioni</span>
         <div className="flex items-center gap-3">
-          <button type="button" aria-label="Diminuisci" onClick={() => setPorzioni((p) => Math.max(1, p - 1))} style={{ display: "flex" }}>
-            <Minus size={16} strokeWidth={2.25} />
-          </button>
+          <IconButton aria-label="Diminuisci" onClick={() => setPorzioni((p) => Math.max(1, p - 1))}>
+            <Minus size={18} strokeWidth={2.25} />
+          </IconButton>
           <span style={{ fontWeight: 700, color: "var(--biro)", fontVariantNumeric: "tabular-nums" }}>{porzioni}</span>
-          <button type="button" aria-label="Aumenta" onClick={() => setPorzioni((p) => Math.min(20, p + 1))} style={{ display: "flex" }}>
-            <Plus size={16} strokeWidth={2.25} />
-          </button>
+          <IconButton aria-label="Aumenta" onClick={() => setPorzioni((p) => Math.min(20, p + 1))}>
+            <Plus size={18} strokeWidth={2.25} />
+          </IconButton>
         </div>
       </div>
 
@@ -133,13 +134,9 @@ export function DishEditor({ piatto, righeIniziali = [], preselezionati = [], ca
             value={r.unita}
             onChange={(e) => aggiorna(r.key, { unita: e.target.value })}
           />
-          <button
-            type="button"
-            aria-label={`Togli ${r.nome}`}
-            onClick={() => setRighe((rr) => rr.filter((x) => x.key !== r.key))}
-            style={{ color: "var(--pomodoro)", display: "flex", minWidth: 32, minHeight: 44, alignItems: "center", justifyContent: "center" }}>
+          <IconButton tone="danger" aria-label={`Togli ${r.nome}`} onClick={() => setRighe((rr) => rr.filter((x) => x.key !== r.key))}>
             <MinusCircle size={18} strokeWidth={2} />
-          </button>
+          </IconButton>
         </div>
       ))}
       <div className="flex gap-2">
@@ -160,7 +157,7 @@ export function DishEditor({ piatto, righeIniziali = [], preselezionati = [], ca
             <option key={i.id} value={i.nome} />
           ))}
         </datalist>
-        <Button variant="ghost" fullWidth={false} onClick={aggiungi} disabled={!nuovo.trim()} style={{ padding: "10px 14px", fontSize: 14 }}>
+        <Button variant="ghost" size="compact" onClick={aggiungi} disabled={!nuovo.trim()}>
           Aggiungi
         </Button>
       </div>
