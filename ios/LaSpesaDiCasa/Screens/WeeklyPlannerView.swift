@@ -57,7 +57,9 @@ struct WeeklyPlannerView: View {
                     Color.clear.frame(height: 16).paperRow()
                 }
                 .paperList()
-                .overlay { TodayFrameOverlay(model: todayFrame) }
+                // Today is a card: a light-biro sheet behind its rows, the biro border above them.
+                .background { TodayFrameOverlay(model: todayFrame, layer: .fill) }
+                .overlay { TodayFrameOverlay(model: todayFrame, layer: .border) }
                 .scrollDismissesKeyboard(.interactively)
                 .task(id: pianoId) {
                     guard pianoId != nil else { return }
@@ -430,7 +432,9 @@ final class TodayFrameModel {
 /// so scrolling redraws the frame and nothing else.
 private struct TodayFrameOverlay: View {
     @Environment(\.palette) private var palette
+    enum Layer { case fill, border }
     let model: TodayFrameModel
+    let layer: Layer
 
     var body: some View {
         GeometryReader { g in
@@ -439,8 +443,10 @@ private struct TodayFrameOverlay: View {
             if model.top != nil || model.bottom != nil {
                 let top = model.top.map { $0 - origin } ?? -40
                 let bottom = model.bottom.map { $0 - origin } ?? g.size.height + 40
-                RoundedRectangle(cornerRadius: Metrics.radiusCard, style: .continuous)
-                    .strokeBorder(palette.biro, lineWidth: 2)
+                let shape = RoundedRectangle(cornerRadius: Metrics.radiusCard, style: .continuous)
+                Group {
+                    if layer == .fill { shape.fill(palette.biroChiaro) } else { shape.strokeBorder(palette.biro, lineWidth: 1.5) }
+                }
                     .frame(width: g.size.width - 40, height: max(0, bottom - top))
                     .position(x: g.size.width / 2, y: (top + bottom) / 2)
             }

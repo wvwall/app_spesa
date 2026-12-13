@@ -1,8 +1,9 @@
 import SwiftUI
 
 // MARK: - Button (primary / ghost / warn) — port of components/core/Button.tsx: the Quaderno
-// button, a rounded rectangle with radius-card (no pill buttons) and a text label only: no
-// icons in buttons with a label. Icon-only actions use PaperIconButtonStyle.
+// button with a text label only (no icons in buttons with a label). The full-width primary, the
+// screen's call to action, is a capsule like the iOS 26 controls; the other variants and the
+// compact buttons are rounded rectangles. Icon-only actions use PaperIconButtonStyle.
 
 struct PaperButtonStyle: ButtonStyle {
     enum Variant { case primary, ghost, warn }
@@ -24,7 +25,14 @@ struct PaperButtonStyle: ButtonStyle {
         @Environment(\.isEnabled) private var isEnabled
 
         var body: some View {
-            let shape = RoundedRectangle(cornerRadius: style.radius, style: .continuous)
+            if style.variant == .primary && style.fullWidth {
+                styled(Capsule())
+            } else {
+                styled(RoundedRectangle(cornerRadius: style.radius, style: .continuous))
+            }
+        }
+
+        private func styled<S: InsettableShape>(_ shape: S) -> some View {
             configuration.label
                 .appText(style.fontSize, .semibold)
                 .multilineTextAlignment(.center)
@@ -71,8 +79,8 @@ extension ButtonStyle where Self == PaperButtonStyle {
     }
 }
 
-/// The primary floating call to action: Liquid Glass tinted with the biro blue (an iOS control),
-/// in the Quaderno button shape (radius-card) rather than the system capsule. Text only.
+/// The primary floating call to action: Liquid Glass tinted with the biro blue, in the system
+/// capsule (an iOS control). Text only.
 struct GlassCTA: View {
     @Environment(\.palette) private var palette
     var title: String
@@ -85,7 +93,7 @@ struct GlassCTA: View {
                 .multilineTextAlignment(.center)
         }
         .buttonStyle(.glassProminent)
-        .buttonBorderShape(.roundedRectangle(radius: Metrics.radiusCard))
+        .buttonBorderShape(.capsule)
         .tint(palette.biroPieno)
         .controlSize(.large)
     }

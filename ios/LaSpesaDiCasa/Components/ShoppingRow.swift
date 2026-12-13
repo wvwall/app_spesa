@@ -42,6 +42,10 @@ struct ShoppingListRow: View {
 
     @State private var tick: CGFloat = 0
     @State private var stroke: CGFloat = 0
+    // Name and quantity are one Text (so they wrap together): Text pieces need a Font, not the
+    // appText view modifier, so the Dynamic Type sizes are scaled here.
+    @ScaledMetric(relativeTo: .title3) private var nameSize: CGFloat = 19
+    @ScaledMetric(relativeTo: .body) private var qtySize: CGFloat = 16
 
     var body: some View {
         Button(action: onToggle) {
@@ -109,10 +113,10 @@ struct ShoppingListRow: View {
 
     private var titleLine: some View {
         let nameText = Text(name)
-            .appText(19, .semibold, relativeTo: .title3)
+            .font(.system(size: nameSize, weight: .semibold))
             .foregroundStyle(checked ? palette.inchiostro70 : palette.textBody)
         let qtyText = Text(qty.map { $0.isEmpty ? "" : " · \($0)" } ?? "")
-            .appText(16, .medium)
+            .font(.system(size: qtySize, weight: .medium))
             .foregroundStyle(palette.inchiostro70)
             .monospacedDigit()
         let text = Text("\(nameText)\(qtyText)")
@@ -162,9 +166,9 @@ struct ShoppingProgress: View {
                 }
             }
             .frame(height: 6)
-            let fatti = Text("\(done)").appText(13, .bold).foregroundStyle(palette.textBody)
-            let totale = Text(" di \(total)").appText(13).foregroundStyle(palette.inchiostro70)
-            Text("\(fatti)\(totale)").monospacedDigit()
+            let fatti = Text("\(done)").bold().foregroundStyle(palette.textBody)
+            let totale = Text(" di \(total)").foregroundStyle(palette.inchiostro70)
+            Text("\(fatti)\(totale)").appText(13).monospacedDigit()
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(done) di \(total) presi")
