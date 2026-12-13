@@ -45,7 +45,8 @@ struct CameraPicker: UIViewControllerRepresentable {
     }
 }
 
-/// "Foto" control: a menu offering the camera (when available) and the photo library.
+/// The photo control: an icon button (photo with a plus) opening a menu with the camera (when
+/// available) and the photo library. With a photo attached, its thumbnail fills the square.
 struct PhotoButton: View {
     @Environment(\.palette) private var palette
     @Binding var foto: Data?
@@ -61,16 +62,17 @@ struct PhotoButton: View {
             }
             Button { showLibrary = true } label: { Label("Scegli dalla libreria", systemImage: "photo.on.rectangle") }
         } label: {
-            HStack(spacing: 6) {
-                if let foto, let ui = UIImage(data: foto) {
-                    Image(uiImage: ui).resizable().scaledToFill().frame(width: 32, height: 32)
-                        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-                }
-                Text(foto == nil ? "Foto" : "Cambia")
+            if let foto, let ui = UIImage(data: foto) {
+                Image(uiImage: ui).resizable().scaledToFill()
+                    .frame(width: Metrics.touchMin - 8, height: Metrics.touchMin - 8)
+                    .clipShape(RoundedRectangle(cornerRadius: Metrics.radiusRiga - 3, style: .continuous))
+            } else {
+                Image(systemName: "photo.badge.plus")
             }
         }
-        // A compact ghost button of the system (the menu keeps the system's two choices).
-        .buttonStyle(.paperCompact(.ghost))
+        // The Quaderno icon button, like the other square actions of the form.
+        .buttonStyle(.paperIcon)
+        .accessibilityLabel(foto == nil ? "Aggiungi foto" : "Cambia foto")
         .photosPicker(isPresented: $showLibrary, selection: $libraryItem, matching: .images)
         .fullScreenCover(isPresented: $showCamera) {
             CameraPicker { image in set(image) }.ignoresSafeArea()
