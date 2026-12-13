@@ -1,9 +1,9 @@
 import SwiftUI
 
 // MARK: - Button (primary / ghost / warn) — port of components/core/Button.tsx: the Quaderno
-// button with a text label only (no icons in buttons with a label). The full-width primary, the
-// screen's call to action, is a capsule like the iOS 26 controls; the other variants and the
-// compact buttons are rounded rectangles. Icon-only actions use PaperIconButtonStyle.
+// button with a text label only (no icons in buttons with a label), always a capsule like the
+// iOS 26 controls: primary, ghost, warn and compact. Icon-only actions use PaperIconButtonStyle
+// (a rounded square).
 
 struct PaperButtonStyle: ButtonStyle {
     enum Variant { case primary, ghost, warn }
@@ -25,11 +25,7 @@ struct PaperButtonStyle: ButtonStyle {
         @Environment(\.isEnabled) private var isEnabled
 
         var body: some View {
-            if style.variant == .primary && style.fullWidth {
-                styled(Capsule())
-            } else {
-                styled(RoundedRectangle(cornerRadius: style.radius, style: .continuous))
-            }
+            styled(Capsule())
         }
 
         private func styled<S: InsettableShape>(_ shape: S) -> some View {

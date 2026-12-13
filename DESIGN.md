@@ -85,7 +85,7 @@ Bricolage e Caveat sono self-hostati (vincolo PWA offline: nessun CDN); il testo
 ### 4.3 Spaziatura, forma, elevazione
 
 - Griglia di spacing **4 pt**, la scala di famiglia `--space-1`…`--space-8` (4, 8, 12, 16, 20, 24, 32); ritmi verticali multipli del quadretto (20 px) dove la lista incontra la griglia di sfondo.
-- Radius: 5 px (casella), 8 px (chip, input), 12 px (righe di scelta, toast), 14 px (card, bottoni secondari), 20 px (sheet). Pillola per tab bar, filtro segmentato, micro-badge e, in iOS, per la CTA principale: il bottone di vetro fluttuante e il bottone principale a tutta larghezza sono capsule come i controlli di iOS 26. I bottoni secondari, di avviso e compatti restano rettangoli arrotondati.
+- Radius: 5 px (casella), 8 px (chip, input), 12 px (righe di scelta, toast), 14 px (card), 20 px (sheet). Pillola per tab bar, filtro segmentato, micro-badge e, in iOS, per tutti i bottoni con testo (principale, secondario, avviso, compatto e il bottone di vetro fluttuante), come i controlli di iOS 26. I bottoni a sola icona sono quadrati arrotondati.
 - Elevazione con bordi (`quadretto`) più che con ombre; una sola ombra morbida per gli elementi flottanti (FAB, bottom sheet).
 - Touch target minimo **44×44 px**; in modalità corsia **56 px** di altezza riga.
 
