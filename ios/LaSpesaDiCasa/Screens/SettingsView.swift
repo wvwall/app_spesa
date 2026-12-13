@@ -396,10 +396,9 @@ private struct RepartiPage: View {
     @Query private var profili: [Profilo]
 
     var body: some View {
-        DetailPage(title: "Ordine reparti") {
+        VStack(spacing: 0) {
+            PageHeader(title: "Ordine reparti")
             if let p = profili.first {
-                Hint("Tieni premuto e trascina per riordinare. Così vengono raggruppati in lista e in negozio.")
-                    .padding(.bottom, 4)
                 DepartmentOrder(ordine: p.ordineReparti) { nuovo in
                     p.ordineReparti = nuovo
                     try? context.save()
@@ -640,72 +639,48 @@ private struct BackupPage: View {
     }
 }
 
-/// Long-press-and-drag reordering, like the PWA's pointer-events list: the dragged row follows the
-/// finger and the others reorder live when it crosses a neighbor's midpoint.
+/// The department order: the system's List reordering (long press and drag, with its own haptics
+/// and auto-scroll), in notebook rows. VoiceOver gets "Sposta su / giù" actions.
 private struct DepartmentOrder: View {
     @Environment(\.palette) private var palette
     let ordine: [String]
     var onCambia: ([String]) -> Void
 
     @State private var elementi: [String] = []
-    @State private var trascinato: String?
-    @State private var startIndex = 0
-    @State private var offsetY: CGFloat = 0
-    private let pitch: CGFloat = 48
 
     var body: some View {
-        VStack(spacing: 6) {
+        List {
+            Hint("Tieni premuto e trascina per riordinare. Così vengono raggruppati in lista e in negozio.")
+                .padding(.horizontal, 20).padding(.top, 4).padding(.bottom, 8)
+                .paperRow()
             ForEach(elementi, id: \.self) { reparto in
-                let attivo = trascinato == reparto
                 HStack(spacing: 10) {
                     Image(systemName: "line.3.horizontal").foregroundStyle(palette.textSecondary)
                     Text(reparto).appText(14.5, .semibold).foregroundStyle(palette.textBody)
                     Spacer()
                 }
                 .padding(.horizontal, 12)
-                .frame(height: 42)
+                .frame(minHeight: 42)
                 .background(palette.surfaceCard, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(palette.borderQuiet))
-                .shadow(color: .black.opacity(attivo ? 0.18 : 0), radius: 8, y: 6)
-                .scaleEffect(attivo ? 1.02 : 1)
-                .offset(y: attivo ? offsetY : 0)
-                .zIndex(attivo ? 1 : 0)
-                .gesture(
-                    LongPressGesture(minimumDuration: 0.25)
-                        .sequenced(before: DragGesture(minimumDistance: 0))
-                        .onChanged { value in
-                            guard case .second(true, let drag) = value else { return }
-                            if trascinato == nil {
-                                trascinato = reparto
-                                startIndex = elementi.firstIndex(of: reparto) ?? 0
-                            }
-                            let delta = drag?.translation.height ?? 0
-                            let target = max(0, min(elementi.count - 1, startIndex + Int((delta / pitch).rounded())))
-                            if let current = elementi.firstIndex(of: reparto), current != target {
-                                withAnimation(.easeOut(duration: 0.16)) {
-                                    elementi.move(fromOffsets: IndexSet(integer: current), toOffset: target > current ? target + 1 : target)
-                                }
-                            }
-                            offsetY = delta - CGFloat(target - startIndex) * pitch
-                        }
-                        .onEnded { _ in
-                            withAnimation(.easeOut(duration: 0.16)) {
-                                trascinato = nil
-                                offsetY = 0
-                            }
-                            onCambia(elementi)
-                        }
-                )
-                .sensoryFeedback(.selection, trigger: elementi)
+                .contentShape(.dragPreview, RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .padding(.horizontal, 20).padding(.vertical, 3)
+                .paperRow()
                 .accessibilityElement(children: .combine)
                 .accessibilityActions {
                     Button("Sposta su") { move(reparto, by: -1) }
                     Button("Sposta giù") { move(reparto, by: 1) }
                 }
             }
+            .onMove { origine, destinazione in
+                elementi.move(fromOffsets: origine, toOffset: destinazione)
+                onCambia(elementi)
+            }
+            Color.clear.frame(height: 24).paperRow()
         }
+        .paperList()
         .onAppear { elementi = ordine }
-        .onChange(of: ordine) { _, nuovo in if trascinato == nil { elementi = nuovo } }
+        .onChange(of: ordine) { _, nuovo in if nuovo != elementi { elementi = nuovo } }
     }
 
     private func move(_ reparto: String, by delta: Int) {
