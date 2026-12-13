@@ -88,8 +88,12 @@ struct ShoppingListView: View {
                         }
                     } label: {
                         Image(systemName: departmentWithForm == gruppo.reparto ? "xmark" : "plus")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(palette.biro)
+                            .frame(width: 44, height: 36)
+                            .contentShape(Rectangle())
                     }
-                    .buttonStyle(.paperIcon)
+                    .buttonStyle(.plain)
                     .accessibilityLabel(departmentWithForm == gruppo.reparto ? "Chiudi" : "Aggiungi in \(gruppo.reparto)")
                 }
                 .padding(.leading, 20).padding(.trailing, 8).padding(.top, 14)
