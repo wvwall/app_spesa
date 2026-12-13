@@ -400,6 +400,10 @@ struct AddShoppingItemForm: View {
     @State private var erroreFoto: String?
     @State private var initialized = false
     @FocusState private var focus: Field?
+    // Quantity holds a few digits; the unit holds the longest suggestion («confezione») plus the
+    // menu chevron. Both follow Dynamic Type.
+    @ScaledMetric(relativeTo: .body) private var larghezzaQuantita: CGFloat = 30
+    @ScaledMetric(relativeTo: .body) private var larghezzaUnita: CGFloat = 76
 
     private enum Field { case nome, quantita, unita, nota }
 
@@ -460,8 +464,8 @@ struct AddShoppingItemForm: View {
                         .multilineTextAlignment(.trailing)
                         .keyboardType(.decimalPad)
                         .focused($focus, equals: .quantita)
-                        .frame(width: 44)
-                        .padding(.horizontal, 8).padding(.vertical, 11)
+                        .frame(width: larghezzaQuantita)
+                        .padding(.leading, 10).padding(.trailing, 8).padding(.vertical, 11)
                         .accessibilityLabel("Quantità")
                     Rectangle().fill(palette.borderQuiet).frame(width: 1).padding(.vertical, 8)
                     TextField("unità", text: $unita)
@@ -469,8 +473,8 @@ struct AddShoppingItemForm: View {
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .focused($focus, equals: .unita)
-                        .frame(width: 64)
-                        .padding(.horizontal, 8).padding(.vertical, 11)
+                        .frame(width: larghezzaUnita)
+                        .padding(.leading, 8).padding(.trailing, 26).padding(.vertical, 11)
                         .accessibilityLabel("Unità")
                         .overlay(alignment: .trailing) {
                             Menu {
