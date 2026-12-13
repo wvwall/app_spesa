@@ -3,7 +3,8 @@ import SwiftUI
 import WidgetKit
 
 /// Lock Screen / Dynamic Island view of active shopping: progress and the next item to grab.
-/// Follows the app theme chosen when shopping started ("sistema" tracks the device appearance).
+/// The Lock Screen view is the aisle, so like the active shopping in the app it is always light
+/// (`sempre-chiaro`); the Dynamic Island stays on the system's black.
 struct ShoppingLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: ShoppingActivityAttributes.self) { context in
@@ -22,13 +23,13 @@ struct ShoppingLiveActivity: Widget {
                     NextItem(state: s, palette: .scuro)
                 }
             } compactLeading: {
-                Image(systemName: "cart").foregroundStyle(Color(hex: 0x9DB1F7))
+                Image(systemName: "cart").foregroundStyle(Palette.scuro.biro)
             } compactTrailing: {
-                Text("\(s.done)/\(s.total)").monospacedDigit().foregroundStyle(Color(hex: 0x7CC493))
+                Text("\(s.done)/\(s.total)").monospacedDigit().foregroundStyle(Palette.scuro.basilico)
             } minimal: {
                 ProgressRing(done: s.done, total: s.total)
             }
-            .keylineTint(Color(hex: 0x9DB1F7))
+            .keylineTint(Palette.scuro.biro)
         }
     }
 }
@@ -36,21 +37,18 @@ struct ShoppingLiveActivity: Widget {
 private struct LockScreenView: View {
     let attributes: ShoppingActivityAttributes
     let state: ShoppingActivityAttributes.ContentState
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        let palette = Palette.per(attributes.tema, system: scheme)
+        let palette = Palette.chiaro
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 Label(attributes.storeName, systemImage: "cart")
                     .appText(15, .bold).foregroundStyle(palette.textBody)
-                Text("\(state.done) di \(state.total)")
-                    .appText(13, .bold).monospacedDigit().foregroundStyle(palette.textSecondary)
+                WidgetCount(done: state.done, total: state.total, palette: palette)
                 Spacer()
                 if state.pages > 1 { pager(palette) }
             }
-            ProgressView(value: Double(state.done), total: Double(max(state.total, 1)))
-                .tint(palette.basilico)
+            WidgetProgress(done: state.done, total: state.total, palette: palette, showsCount: false)
             if state.items.isEmpty {
                 NextItem(state: state, palette: palette).padding(.top, 4)
             } else {
@@ -61,6 +59,7 @@ private struct LockScreenView: View {
         }
         .padding(.horizontal, 16).padding(.vertical, 12)
         .environment(\.palette, palette)
+        .environment(\.colorScheme, .light)
         .activityBackgroundTint(palette.surfacePage)
         .activitySystemActionForegroundColor(palette.biro)
     }
@@ -69,15 +68,22 @@ private struct LockScreenView: View {
     private func itemRow(_ item: ShoppingActivityAttributes.Item, _ palette: Palette) -> some View {
         Button(intent: CheckShoppingItemIntent(itemId: item.id)) {
             HStack(spacing: 10) {
-                Image(systemName: "circle")
-                    .font(.system(size: 20, weight: .regular))
-                    .foregroundStyle(item.missing ? palette.pomodoro : palette.biro)
+                // The Quaderno check box (ShoppingListRow), empty: the tick is drawn in the app.
+                RoundedRectangle(cornerRadius: 5, style: .continuous)
+                    .fill(Color.white)
+                    .overlay(RoundedRectangle(cornerRadius: 5, style: .continuous)
+                        .strokeBorder(palette.inchiostro70, lineWidth: 2))
+                    .frame(width: 20, height: 20)
                 Text(item.nome)
                     .appText(15, .semibold)
                     .foregroundStyle(palette.textBody)
                     .lineLimit(1)
                 if item.missing {
-                    Text("mancante").appText(11).foregroundStyle(palette.pomodoro)
+                    Text("manca")
+                        .appText(11, .semibold)
+                        .foregroundStyle(palette.pomodoro)
+                        .padding(.vertical, 1).padding(.horizontal, 8)
+                        .overlay(Capsule().strokeBorder(palette.pomodoro))
                 }
                 Spacer(minLength: 4)
                 Text(item.quantita)

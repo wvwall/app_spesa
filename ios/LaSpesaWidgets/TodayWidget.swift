@@ -145,7 +145,7 @@ struct TodayWidgetView: View {
     @ViewBuilder private func mealLine(_ pasto: Pasto, _ meal: TodayEntry.Meal?, compact: Bool) -> some View {
         if let meal {
             if compact {
-                Text("\(pasto.etichetta): \(meal.nome ?? "—")").font(.caption).lineLimit(1)
+                Text("\(pasto.etichetta): \(meal.nome ?? "da scegliere")").font(.caption).lineLimit(1)
             } else {
                 VStack(alignment: .leading, spacing: 1) {
                     Label(pasto.etichetta, systemImage: pasto == .cena ? "moon" : "sun.max")
@@ -166,13 +166,49 @@ struct TodayWidgetView: View {
             if entry.listaTotale == 0 {
                 Text("Nessuna lista").appText(13).foregroundStyle(palette.textSecondary)
             } else {
-                Text("\(entry.listaFatti) di \(entry.listaTotale)")
-                    .font(AppFont.display(24)).foregroundStyle(palette.textBody).monospacedDigit()
-                ProgressView(value: Double(entry.listaFatti), total: Double(max(entry.listaTotale, 1)))
-                    .tint(palette.basilico)
+                WidgetProgress(done: entry.listaFatti, total: entry.listaTotale, palette: palette)
             }
             Spacer(minLength: 0)
         }
+    }
+}
+
+/// The Quaderno shopping progress (ShoppingProgress): a 6pt bar, quadretto track and basilico
+/// fill, then the count with what is done in bold ink and the total in muted ink.
+struct WidgetProgress: View {
+    var done: Int
+    var total: Int
+    var palette: Palette
+    var showsCount = true
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(palette.quadretto)
+                    Capsule().fill(palette.basilico)
+                        .frame(width: total > 0 ? geo.size.width * CGFloat(min(done, total)) / CGFloat(total) : 0)
+                }
+            }
+            .frame(height: 6)
+            if showsCount { WidgetCount(done: done, total: total, palette: palette) }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(done) di \(total) presi")
+    }
+}
+
+/// «8 di 12»: what is done in bold ink, the total in muted ink, tabular digits.
+struct WidgetCount: View {
+    var done: Int
+    var total: Int
+    var palette: Palette
+    var size: CGFloat = 13
+
+    var body: some View {
+        let fatti = Text("\(done)").bold().foregroundStyle(palette.textBody)
+        let totale = Text(" di \(total)").foregroundStyle(palette.inchiostro70)
+        Text("\(fatti)\(totale)").appText(size).monospacedDigit()
     }
 }
 
