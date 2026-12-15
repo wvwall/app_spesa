@@ -4,13 +4,13 @@ import SwiftUI
 enum AppTab: Hashable { case settimana, lista, piatti, altro }
 
 /// Port of src/App.tsx: four tabs (native Liquid Glass tab bar), full-screen active shopping,
-/// and the first-launch Gemini key prompt.
+/// and the first-launch AI key prompt.
 struct RootView: View {
     @Environment(\.modelContext) private var context
     @Query private var profili: [Profilo]
     @State private var tab: AppTab = .settimana
     @State private var activeShoppingListId: String?
-    @State private var setupGeminiOpen = false
+    @State private var setupAIOpen = false
     @State private var network = NetworkMonitor()
     @State private var undo = UndoCenter()
     // Each screen remembers its own week, as an offset from the current cycle.
@@ -46,8 +46,8 @@ struct RootView: View {
             ActiveShoppingView(listId: item.id) { activeShoppingListId = nil }
                 .environment(network)
         }
-        .sheet(isPresented: $setupGeminiOpen, onDismiss: KeychainStore.dismissSetupPrompt) {
-            GeminiKeySheet(onClose: { setupGeminiOpen = false }, onSaved: { setupGeminiOpen = false })
+        .sheet(isPresented: $setupAIOpen, onDismiss: KeychainStore.dismissSetupPrompt) {
+            AIKeySheet(onClose: { setupAIOpen = false }, onSaved: { setupAIOpen = false })
                 .paperSheet(palette, detents: [.large])
         }
         .task {
@@ -55,8 +55,8 @@ struct RootView: View {
             store.profile()
             // The dish seed resolves ingredients by name, so it runs after the ingredient seed.
             store.applySeeds()
-            if KeychainStore.geminiApiKey() == nil && !KeychainStore.hasDismissedSetupPrompt {
-                setupGeminiOpen = true
+            if KeychainStore.apiKey(AISettings.provider) == nil && !KeychainStore.hasDismissedSetupPrompt {
+                setupAIOpen = true
             }
         }
     }

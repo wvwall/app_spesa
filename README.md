@@ -100,8 +100,13 @@ sistema (tab bar, sheet, bottoni flottanti, navigatore settimane) usano Liquid G
 - **Requisiti**: Xcode 26+ (testato con Xcode 27.2), target iOS 26.0
 - **Dati**: SwiftData sul dispositivo; il backup JSON v1 è lo stesso della PWA (si importa in
   entrambe le direzioni da *Altro*)
-- **AI**: chiamata diretta a Gemini (`gemini-2.5-flash`) con gli stessi prompt e lo stesso doppio
-  controllo allergeni della Netlify Function; la chiave resta nel Portachiavi e non va nei backup
+- **AI**: chiamata diretta, a scelta in *Opzioni › Assistente AI*, a Google Gemini (`gemini-2.5-flash`)
+  o a **OpenCode Go** (abbonamento: API compatibile OpenAI, chiave Bearer dalla console). Per OpenCode Go
+  il modello si sceglie dal catalogo live del piano; senza una scelta l'app usa un modello economico
+  "flash", preferendo DeepSeek Flash. Gli stessi prompt e lo stesso doppio controllo allergeni della
+  Netlify Function valgono per entrambi i servizi (`ios/LaSpesaDiCasa/AI/`: client comune + un
+  trasporto per servizio). Le chiavi restano nel Portachiavi e non vanno nei backup. La PWA usa
+  ancora solo Gemini
 - **Font**: istanze statiche (TTF) dei woff2 variabili in `public/fonts`
 - **Seed**: se cambi `src/seed/*.ts`, rigenera i JSON del bundle con `node scripts/export-seed.mjs`
 - **Solo iOS**: widget "Oggi" (pranzo e cena di oggi + avanzamento lista) e Live Activity della

@@ -275,7 +275,7 @@ struct ShoppingListView: View {
         defer { ordinando = false }
         // Without a key (or offline) unknown items simply stay in "Dispensa", as in the PWA.
         let esito = await Store(context: context).sortListByDepartment(listaId: lista.id, ordine: ordineReparti, online: network.online) { nomi, reparti in
-            try await GeminiClient().classifyDepartments(ingredienti: nomi, reparti: reparti)
+            try await AIClient.attivo().classifyDepartments(ingredienti: nomi, reparti: reparti)
         }
         if esito.sistemati == 0 && esito.irrisolti == 0 {
             esitoOrdina = "Erano già tutti a posto."

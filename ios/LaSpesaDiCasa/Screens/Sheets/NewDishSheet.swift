@@ -75,7 +75,7 @@ struct NewDishSheet: View {
         .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom) { selectionBar }
         .sheet(isPresented: $richiestaChiave) {
-            GeminiKeySheet(onClose: { richiestaChiave = false }, onSaved: {
+            AIKeySheet(onClose: { richiestaChiave = false }, onSaved: {
                 richiestaChiave = false
                 Task { await generate() }
             })
@@ -148,7 +148,7 @@ struct NewDishSheet: View {
         defer { caricamentoAI = false }
         let profilo = Store(context: context).profile()
         do {
-            generato = try await GeminiClient().generateDish(
+            generato = try await AIClient.attivo().generateDish(
                 ingredienti: scelti.map(\.nome), vincoli: profilo.vincoliAlimentari,
                 porzioni: profilo.porzioniDefault, pasto: .cena)
         } catch AIError.apiKeyRequired {

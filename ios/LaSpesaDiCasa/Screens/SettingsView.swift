@@ -9,11 +9,12 @@ struct SettingsView: View {
     @Environment(\.palette) private var palette
     @Query private var profili: [Profilo]
     @Query private var ingredienti: [Ingrediente]
-    @State private var chiaveConfigurata = KeychainStore.geminiApiKey() != nil
+    @State private var fornitoreAI = AISettings.provider
+    @State private var chiaveConfigurata = KeychainStore.apiKey(AISettings.provider) != nil
 
     private var ingredientiAttivi: Int { ingredienti.filter { $0.deletedAt == nil }.count }
 
-    enum Pagina: Hashable { case giorno, tema, allergie, reparti, ingredienti, gemini, backup }
+    enum Pagina: Hashable { case giorno, tema, allergie, reparti, ingredienti, ai, backup }
 
     static let giorni: [(label: String, nome: String, valore: Int)] = [
         ("Lun", "Lunedì", 1), ("Mar", "Martedì", 2), ("Mer", "Mercoledì", 3), ("Gio", "Giovedì", 4),
@@ -74,8 +75,8 @@ struct SettingsView: View {
 
                         SectionLabel("App").padding(.top, 16).padding(.leading, 4)
                         SettingsGroup {
-                            SettingsLink(.gemini, "Google Gemini") {
-                                Text(chiaveConfigurata ? "Configurata" : "Non configurata")
+                            SettingsLink(.ai, "Assistente AI") {
+                                Text(chiaveConfigurata ? fornitoreAI.nomeBreve : "Non configurato")
                             }
                             SettingsDivider()
                             SettingsLink(.backup, "Backup") { EmptyView() }
@@ -105,14 +106,15 @@ struct SettingsView: View {
                 case .allergie: AllergiePage()
                 case .reparti: RepartiPage()
                 case .ingredienti: IngredientiPage()
-                case .gemini: GeminiPage()
+                case .ai: AIPage()
                 case .backup: BackupPage()
                 }
             }
             .settingsDetailChrome()
         }
-        .onReceive(NotificationCenter.default.publisher(for: .geminiKeyChanged)) { _ in
-            chiaveConfigurata = KeychainStore.geminiApiKey() != nil
+        .onReceive(NotificationCenter.default.publisher(for: .aiSettingsChanged)) { _ in
+            fornitoreAI = AISettings.provider
+            chiaveConfigurata = KeychainStore.apiKey(fornitoreAI) != nil
         }
     }
 
@@ -175,11 +177,12 @@ private struct SettingsLink<Value: View>: View {
     }
 }
 
-/// A selectable row with a checkmark (giorno, tema).
+/// A selectable row with a checkmark (giorno, tema, servizio e modello AI).
 private struct SettingsChoice: View {
     @Environment(\.palette) private var palette
     let title: String
     let selected: Bool
+    var detail: String? = nil
     let action: () -> Void
 
     var body: some View {
@@ -187,6 +190,9 @@ private struct SettingsChoice: View {
             HStack {
                 Text(title).settingsRowTitle(palette)
                 Spacer()
+                if let detail {
+                    Text(detail).appText(13).foregroundStyle(palette.textSecondary)
+                }
                 if selected {
                     Image(systemName: "checkmark").font(.system(size: 15, weight: .semibold)).foregroundStyle(palette.biro)
                 }
@@ -538,16 +544,30 @@ private struct IngredientEditSheet: View {
     }
 }
 
-private struct GeminiPage: View {
+/// The AI service (Gemini or OpenCode Go), its key and, for OpenCode Go, the model.
+private struct AIPage: View {
     @Environment(\.palette) private var palette
-    @State private var configurata = KeychainStore.geminiApiKey() != nil
+    @State private var fornitore = AISettings.provider
+    @State private var configurata = KeychainStore.apiKey(AISettings.provider) != nil
     @State private var dialog = false
     @State private var conferma = false
     @State private var messaggio: String?
 
     var body: some View {
-        DetailPage(title: "Google Gemini") {
-            Hint("Per i suggerimenti AI puoi usare solo Google Gemini. La chiave resta salvata su questo dispositivo.")
+        DetailPage(title: "Assistente AI") {
+            Hint("Scegli il servizio per i suggerimenti AI. Le chiavi restano salvate solo su questo dispositivo.")
+            SettingsGroup {
+                ForEach(Array(AIProvider.allCases.enumerated()), id: \.element) { i, p in
+                    if i > 0 { SettingsDivider() }
+                    SettingsChoice(title: p.nome, selected: fornitore == p) {
+                        conferma = false
+                        AISettings.provider = p
+                    }
+                }
+            }
+            .padding(.top, 4)
+
+            SectionLabel("Chiave \(fornitore.nomeBreve)").padding(.top, 16).padding(.leading, 4)
             SettingsGroup {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 3) {
@@ -561,36 +581,115 @@ private struct GeminiPage: View {
                 }
                 .padding(.horizontal, 14).padding(.vertical, 12)
             }
-            .padding(.top, 4)
             if configurata && !conferma {
                 Button("Rimuovi chiave") { conferma = true }
                     .buttonStyle(.paperWarn)
                     .padding(.top, 8)
             }
             if conferma {
-                Hint("Rimuovere la chiave da questo dispositivo? Le funzioni base continueranno a essere disponibili.")
+                Hint("Rimuovere la chiave \(fornitore.nomeBreve) da questo dispositivo? Le funzioni base continueranno a essere disponibili.")
                     .padding(.top, 8)
                 HStack(spacing: 8) {
                     Button("Rimuovi") {
-                        KeychainStore.removeGeminiApiKey()
+                        KeychainStore.removeApiKey(fornitore)
                         conferma = false
-                        messaggio = "Chiave Gemini rimossa da questo dispositivo."
+                        messaggio = "Chiave \(fornitore.nomeBreve) rimossa da questo dispositivo."
                     }
                     .buttonStyle(.paperWarn)
                     Button("Annulla") { conferma = false }.buttonStyle(.paperGhost)
                 }
             }
+
+            if fornitore == .opencodeGo && configurata {
+                OpenCodeModelSection()
+            }
         }
         .toast($messaggio)
         .sheet(isPresented: $dialog) {
-            GeminiKeySheet(onClose: { dialog = false }, onSaved: {
+            AIKeySheet(provider: fornitore, onClose: { dialog = false }, onSaved: {
                 dialog = false
-                messaggio = "Chiave Gemini salvata su questo dispositivo."
+                messaggio = "Chiave \(AISettings.provider.nomeBreve) salvata su questo dispositivo."
             })
             .paperSheet(palette, detents: [.large])
         }
-        .onReceive(NotificationCenter.default.publisher(for: .geminiKeyChanged)) { _ in
-            configurata = KeychainStore.geminiApiKey() != nil
+        .onReceive(NotificationCenter.default.publisher(for: .aiSettingsChanged)) { _ in
+            fornitore = AISettings.provider
+            configurata = KeychainStore.apiKey(fornitore) != nil
+        }
+    }
+}
+
+/// The OpenCode Go model, from the plan's live catalog (ids change over time). Cheap
+/// "flash"-class models are listed first; the rest stay behind "Mostra tutti".
+private struct OpenCodeModelSection: View {
+    @State private var modelli: [String] = []
+    @State private var scelto = AISettings.opencodeModel
+    @State private var caricamento = false
+    @State private var errore: String?
+    @State private var tutti = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SectionLabel("Modello").padding(.top, 16).padding(.leading, 4)
+            if caricamento && modelli.isEmpty {
+                StatusText(text: "Leggo i modelli del tuo piano…")
+            }
+            if let errore {
+                StatusText(text: errore, kind: .error)
+                Button("Riprova") { Task { await carica() } }
+                    .buttonStyle(.paperCompact(.ghost))
+            }
+            if !visibili.isEmpty {
+                SettingsGroup {
+                    ForEach(Array(visibili.enumerated()), id: \.element) { i, id in
+                        if i > 0 { SettingsDivider() }
+                        SettingsChoice(title: id, selected: id == scelto, detail: dettaglio(id)) {
+                            AISettings.opencodeModel = id
+                        }
+                    }
+                }
+            }
+            if !tutti && visibili.count < modelli.count {
+                Button("Mostra tutti i modelli (\(modelli.count))") { tutti = true }
+                    .buttonStyle(.paperCompact(.ghost))
+            }
+            Hint("Per proporre piatti e ordinare la lista basta un modello economico (flash, mini, lite…): " +
+                 "consuma pochissimo dei limiti del piano. I modelli gratuiti sono temporanei e possono conservare i dati inviati.")
+                .padding(.top, 4)
+        }
+        .task { await carica() }
+        .onReceive(NotificationCenter.default.publisher(for: .aiSettingsChanged)) { _ in
+            scelto = AISettings.opencodeModel
+        }
+    }
+
+    /// Cheap models (all of them on "Mostra tutti"), plus the chosen one if it is not among them.
+    private var visibili: [String] {
+        var lista = modelli.filter(OpenCodeGoTransport.economico)
+        if tutti || lista.isEmpty { lista = modelli }
+        if let scelto, !lista.contains(scelto) { lista.insert(scelto, at: 0) }
+        return lista
+    }
+
+    private func dettaglio(_ id: String) -> String? {
+        if !modelli.isEmpty && !modelli.contains(id) { return "non nel piano" }
+        if OpenCodeGoTransport.gratuito(id) { return "gratuito" }
+        if OpenCodeGoTransport.economico(id) { return "economico" }
+        return nil
+    }
+
+    private func carica() async {
+        caricamento = true
+        errore = nil
+        defer { caricamento = false }
+        do {
+            modelli = try await OpenCodeGoTransport().catalogo()
+            // Nothing chosen yet: make the default explicit, the same one generation would use.
+            if scelto == nil, let consigliato = OpenCodeGoTransport.consigliato(tra: modelli) {
+                AISettings.opencodeModel = consigliato
+            }
+        } catch {
+            errore = error.localizedDescription
         }
     }
 }
@@ -604,7 +703,7 @@ private struct BackupPage: View {
 
     var body: some View {
         DetailPage(title: "Backup") {
-            Hint("Un file JSON con piatti, settimane e liste, compatibile con la versione web. La chiave Gemini non viene inclusa.")
+            Hint("Un file JSON con piatti, settimane e liste, compatibile con la versione web. Le chiavi AI non vengono incluse.")
             VStack(spacing: 8) {
                 Button("Esporta backup (JSON)") {
                     do {

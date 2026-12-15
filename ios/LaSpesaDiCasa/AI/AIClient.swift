@@ -27,19 +27,33 @@ enum AIError: LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case .apiKeyRequired: "Per usare Google Gemini, inserisci la tua chiave API."
+        case .apiKeyRequired: "Per usare i suggerimenti AI, inserisci la tua chiave API."
         case .message(let m): m
         }
     }
 }
 
+/// What a service has to do: answer `prompt` with the JSON text of one object that follows
+/// `schema`. Prompts, retries and the allergen check stay above it, the same for every service.
+/// Main-actor like the rest of the app, so the client calls it without crossing isolation.
+@MainActor
+protocol AITransport {
+    func generateJSON(sistema: String, prompt: String, schema: AISchema, temperature: Double) async throws -> Data
+}
+
 /// Direct port of the stateless Netlify proxy (`netlify/functions/ai.ts`): same prompts, same
 /// response schemas, same two-layer allergen safety (system prompt + output scan with one retry).
-/// The user's own key is read from the Keychain and only sent to Google.
-struct GeminiClient {
-    static let model = "gemini-2.5-flash"
-    var session: URLSession = .shared
-    var apiKey: () -> String? = { KeychainStore.geminiApiKey() }
+/// The transport sends them to the service chosen in Opzioni, with the user's own key.
+struct AIClient {
+    var transport: any AITransport
+
+    /// The client for the service chosen in Opzioni.
+    static func attivo() -> AIClient {
+        switch AISettings.provider {
+        case .gemini: AIClient(transport: GeminiTransport())
+        case .opencodeGo: AIClient(transport: OpenCodeGoTransport())
+        }
+    }
 
     private static let sistemaClassifica =
         "Sei un assistente che classifica ingredienti della spesa nei reparti di un supermercato " +
@@ -76,20 +90,17 @@ struct GeminiClient {
 
     // MARK: - Schemas
 
-    private static let piattoProperties: [String: Any] = [
-        "nome": ["type": "STRING"],
-        "procedimento": ["type": "ARRAY", "items": ["type": "STRING"], "maxItems": "6"],
-        "porzioni": ["type": "NUMBER"],
-        "minuti": ["type": "NUMBER"],
-        "ingredientiDaComprare": [
-            "type": "ARRAY",
-            "items": [
-                "type": "OBJECT",
-                "properties": ["nome": ["type": "STRING"], "quantita": ["type": "STRING"]],
-                "required": ["nome", "quantita"],
-            ],
-        ],
+    private static let piattoProprieta: [(String, AISchema)] = [
+        ("nome", .testo(valori: nil)),
+        ("procedimento", .lista(.testo(valori: nil), massimo: 6)),
+        ("porzioni", .numero),
+        ("minuti", .numero),
+        ("ingredientiDaComprare", .lista(
+            .oggetto([("nome", .testo(valori: nil)), ("quantita", .testo(valori: nil))], obbligatori: ["nome", "quantita"]),
+            massimo: nil
+        )),
     ]
+    private static let piattoObbligatori = ["nome", "procedimento", "porzioni", "ingredientiDaComprare"]
 
     // MARK: - Actions
 
@@ -107,14 +118,10 @@ struct GeminiClient {
             "SOLO ciò che la ricetta richiede oltre a quelli già disponibili (comprese eventuali spezie, condimenti o " +
             "altro che dai per scontato: se non è nell'elenco dei disponibili, va comprato), con quantità."
 
-        let schema: [String: Any] = [
-            "type": "OBJECT",
-            "properties": Self.piattoProperties,
-            "required": ["nome", "procedimento", "porzioni", "ingredientiDaComprare"],
-        ]
+        let schema = AISchema.oggetto(Self.piattoProprieta, obbligatori: Self.piattoObbligatori)
 
         for _ in 0..<2 {
-            let data = try await call(prompt: prompt, schema: schema, sistema: istr.sistema, temperature: 1.3)
+            let data = try await transport.generateJSON(sistema: istr.sistema, prompt: prompt, schema: schema, temperature: 1.3)
             var piatto = try decode(GeneratedDish.self, from: data)
             piatto.procedimento = Array(piatto.procedimento.prefix(6))
             if Allergens.violati(Self.testoCompleto(piatto), istr.riconosciuti).isEmpty {
@@ -138,22 +145,9 @@ struct GeminiClient {
             "uova, formaggi), tipi di preparazione (primo, secondo, piatto unico) e metodi di cottura. Non " +
             "riproporre mai lo stesso piatto due volte nella settimana. In 'ingredientiDaComprare' elenca tutti " +
             "gli ingredienti richiesti da ciascuna ricetta, comprese spezie e condimenti, con quantità."
-        var itemProps = Self.piattoProperties
-        itemProps["id"] = ["type": "STRING"]
-        let schema: [String: Any] = [
-            "type": "OBJECT",
-            "properties": [
-                "piatti": [
-                    "type": "ARRAY",
-                    "items": [
-                        "type": "OBJECT",
-                        "properties": itemProps,
-                        "required": ["id", "nome", "procedimento", "porzioni", "ingredientiDaComprare"],
-                    ],
-                ],
-            ],
-            "required": ["piatti"],
-        ]
+        let riga = AISchema.oggetto([("id", .testo(valori: nil))] + Self.piattoProprieta,
+                                    obbligatori: ["id"] + Self.piattoObbligatori)
+        let schema = AISchema.oggetto([("piatti", .lista(riga, massimo: nil))], obbligatori: ["piatti"])
 
         struct ConId: Decodable { var id: String }
         struct Risposta: Decodable { var piatti: [Riga] }
@@ -168,7 +162,7 @@ struct GeminiClient {
 
         let richiesti = Set(pasti.map(\.id))
         for _ in 0..<2 {
-            let data = try await call(prompt: prompt, schema: schema, sistema: istr.sistema, temperature: 1.3)
+            let data = try await transport.generateJSON(sistema: istr.sistema, prompt: prompt, schema: schema, temperature: 1.3)
             let righe = try decode(Risposta.self, from: data).piatti.filter { richiesti.contains($0.id) }
             let testo = righe.map { Self.testoCompleto($0.piatto) }.joined(separator: " ")
             if Allergens.violati(testo, istr.riconosciuti).isEmpty {
@@ -190,80 +184,16 @@ struct GeminiClient {
             "senza inventarne altre): \(reparti.joined(separator: ", ")).\n" +
             "Se un ingrediente non rientra chiaramente in nessuno, usa \"\(ripiego)\".\n" +
             "Ingredienti:\n\(ingredienti.prefix(60).map { "- \($0)" }.joined(separator: "\n"))"
-        let schema: [String: Any] = [
-            "type": "OBJECT",
-            "properties": [
-                "assegnazioni": [
-                    "type": "ARRAY",
-                    "items": [
-                        "type": "OBJECT",
-                        "properties": [
-                            "nome": ["type": "STRING"],
-                            "reparto": ["type": "STRING", "format": "enum", "enum": reparti],
-                        ],
-                        "required": ["nome", "reparto"],
-                    ],
-                ],
-            ],
-            "required": ["assegnazioni"],
-        ]
+        let assegnazione = AISchema.oggetto([("nome", .testo(valori: nil)), ("reparto", .testo(valori: reparti))],
+                                            obbligatori: ["nome", "reparto"])
+        let schema = AISchema.oggetto([("assegnazioni", .lista(assegnazione, massimo: nil))], obbligatori: ["assegnazioni"])
         struct Risposta: Decodable { var assegnazioni: [A] }
         struct A: Decodable { var nome: String; var reparto: String }
-        let data = try await call(prompt: prompt, schema: schema, sistema: Self.sistemaClassifica, temperature: 0)
+        let data = try await transport.generateJSON(sistema: Self.sistemaClassifica, prompt: prompt, schema: schema, temperature: 0)
         let consentiti = Set(reparti)
         return try decode(Risposta.self, from: data).assegnazioni.map {
             ($0.nome, consentiti.contains($0.reparto) ? $0.reparto : ripiego)
         }
-    }
-
-    // MARK: - Transport
-
-    private func call(prompt: String, schema: [String: Any], sistema: String, temperature: Double) async throws -> Data {
-        guard let key = apiKey(), !key.isEmpty else { throw AIError.apiKeyRequired }
-        guard let url = URL(string: "https://generativelanguage.googleapis.com/v1beta/models/\(Self.model):generateContent") else {
-            throw AIError.message("Il piatto non è arrivato. Riprova o componilo a mano.")
-        }
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue(key, forHTTPHeaderField: "x-goog-api-key")
-        request.cachePolicy = .reloadIgnoringLocalAndRemoteCacheData
-        request.timeoutInterval = 60
-        let body: [String: Any] = [
-            "contents": [["parts": [["text": "\(sistema)\n\n\(prompt)"]]]],
-            "generationConfig": [
-                "responseMimeType": "application/json",
-                "responseSchema": schema,
-                "temperature": temperature,
-            ],
-        ]
-        request.httpBody = try JSONSerialization.data(withJSONObject: body)
-
-        let (data, response): (Data, URLResponse)
-        do {
-            (data, response) = try await session.data(for: request)
-        } catch let error as URLError where error.code == .notConnectedToInternet || error.code == .networkConnectionLost {
-            throw AIError.message("Serve la connessione per generare. Il resto dell'app funziona anche offline.")
-        }
-        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-        let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
-        guard (200..<300).contains(status) else {
-            let err = json?["error"] as? [String: Any]
-            let messaggio = (err?["message"] as? String) ?? "Il piatto non è arrivato. Riprova o componilo a mano."
-            if status == 400 || status == 401 || status == 403,
-               messaggio.localizedCaseInsensitiveContains("api key") {
-                throw AIError.message("La chiave Gemini non è valida. Controllala in Opzioni.")
-            }
-            throw AIError.message(messaggio.replacingOccurrences(of: key, with: "[redacted]"))
-        }
-        guard let candidates = json?["candidates"] as? [[String: Any]],
-              let content = candidates.first?["content"] as? [String: Any],
-              let parts = content["parts"] as? [[String: Any]],
-              let text = (parts.first?["text"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !text.isEmpty, let out = text.data(using: .utf8) else {
-            throw AIError.message("La risposta AI è vuota.")
-        }
-        return out
     }
 
     private func decode<T: Decodable>(_ type: T.Type, from data: Data) throws -> T {

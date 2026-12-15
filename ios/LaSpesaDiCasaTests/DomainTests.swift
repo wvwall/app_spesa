@@ -172,7 +172,7 @@ struct AllergenTests {
 
     @Test("prompt di sistema esclude gli allergeni riconosciuti")
     func prompt() {
-        let i = GeminiClient.istruzioniAllergeni(["noci", "sedano"])
+        let i = AIClient.istruzioniAllergeni(["noci", "sedano"])
         #expect(i.sistema.contains("NON includere mai noci e frutta a guscio"))
         #expect(i.sistema.contains("evitare: sedano"))
     }

@@ -259,7 +259,7 @@ private struct PlanSlotRow: View {
     var body: some View {
         Group { content }
             .sheet(isPresented: $richiestaChiave) {
-                GeminiKeySheet(onClose: { richiestaChiave = false }, onSaved: {
+                AIKeySheet(onClose: { richiestaChiave = false }, onSaved: {
                     richiestaChiave = false
                     Task { await generateWithAI() }
                 })
@@ -388,7 +388,7 @@ private struct PlanSlotRow: View {
         errore = nil
         defer { generando = false }
         do {
-            let g = try await GeminiClient().generateDish(ingredienti: [], vincoli: vincoli, porzioni: porzioniDefault,
+            let g = try await AIClient.attivo().generateDish(ingredienti: [], vincoli: vincoli, porzioni: porzioniDefault,
                                                          pasto: slot.pasto, evitaPiatti: evitaPiatti)
             let id = Store(context: context).saveGeneratedDish(g, disponibili: [], catalogo: catalogo)
             assign(id)

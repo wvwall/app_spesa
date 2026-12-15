@@ -4,7 +4,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 /// JSON backup v1, byte-compatible in shape with src/lib/backup.ts: a PWA backup imports here and
-/// vice versa. The Gemini key is never included.
+/// vice versa. The AI keys are never included.
 struct BackupPayload: Codable {
     var versione: Int
     var esportatoIl: String
@@ -151,7 +151,7 @@ extension Store {
         return try encoder.encode(exportBackup())
     }
 
-    /// Replaces every table with the backup content (the Gemini key in the Keychain is untouched).
+    /// Replaces every table with the backup content (the AI keys in the Keychain are untouched).
     func importBackup(_ data: Data) throws {
         let payload: BackupPayload
         do {
